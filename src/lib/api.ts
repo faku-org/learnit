@@ -630,9 +630,24 @@ export const gradeSpeakResponse = (data: {
  * `order` is the module's 1-based order, `index` the topic's 0-based position in it. Best-effort: the
  * server answers an empty list when a provider is down.
  */
-export async function getTopicMedia(pathId: string, order: number, index: number): Promise<ContentBlock[]> {
+export async function getTopicMedia(
+  pathId: string,
+  order: number,
+  index: number,
+): Promise<ContentBlock[]> {
   const { blocks } = await request<{ blocks: ContentBlock[] }>(
     `/api/path/${encodeURIComponent(pathId)}/module/${order}/topic/${index}/media`,
   );
   return blocks;
 }
+
+export type HandleCheck = {
+  valid: boolean;
+  /** `null` when the handle breaks a format rule, so availability was not asked. */
+  available: boolean | null;
+  reason?: "length" | "charset" | "reserved" | "taken";
+  handle?: string;
+};
+
+export const checkHandle = (handle: string) =>
+  request<HandleCheck>(`/api/auth/handle?handle=${encodeURIComponent(handle)}`);

@@ -59,7 +59,6 @@
     "handle": "Usuario",
     "displayName": "Nombre visible",
     "password": "Contraseña",
-    "passwordHint": "Al menos 10 caracteres, combinando al menos dos tipos.",
     "totpCode": "Código de 6 dígitos",
     "recoveryCode": "Código de recuperación",
     "createAccount": "Crear cuenta",
@@ -67,7 +66,31 @@
     "continue": "Continuar",
     "haveAccount": "Ya tengo cuenta",
     "noAccount": "Crear una cuenta",
-    "useRecoveryCode": "Usar un código de recuperación"
+    "useRecoveryCode": "Usar un código de recuperación",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "rule": {
+      "length": "Entre 10 y 200 caracteres",
+      "variety": "Al menos dos tipos: minúsculas, mayúsculas, números, símbolos",
+      "common": "No es una de las contraseñas más usadas"
+    },
+    "ruleMet": "(cumplido)",
+    "ruleUnmet": "(pendiente)",
+    "strength": "Fortaleza: {{level}}",
+    "strengthLevel": {
+      "weak": "débil",
+      "medium": "media",
+      "strong": "fuerte"
+    },
+    "passwordRejected": "Esa contraseña no cumple los requisitos de arriba.",
+    "handleHint": "De 3 a 30 caracteres: letras, números, punto, guión o guión bajo.",
+    "handleAvailable": "Disponible.",
+    "handleTaken": "Ese handle ya está tomado.",
+    "handleProblem": {
+      "length": "El handle necesita entre 3 y 30 caracteres.",
+      "charset": "Usá letras, números, punto, guión o guión bajo, empezando con letra o número.",
+      "reserved": "Ese handle está reservado."
+    }
   },
   "feedback": {
     "title": "¿Qué tal los ejercicios?",

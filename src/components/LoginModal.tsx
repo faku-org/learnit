@@ -3,6 +3,9 @@ import { motion } from "motion/react";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { HandleField } from "@/components/auth/HandleField";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { handleProblem, passwordAcceptable } from "@shared/auth-rules";
 import { useTranslation } from "react-i18next";
 import {
   loginAccount,
@@ -75,7 +78,8 @@ function AuthFields({
   const second = mode === "totp" || mode === "recover";
   return (
     <>
-      {mode !== "totp" && (
+      {mode === "register" && <HandleField value={values.handle} onChange={onChange.handle} />}
+      {mode !== "totp" && mode !== "register" && (
         <Field
           label={t("auth.handle")}
           autoComplete="username"
@@ -94,14 +98,12 @@ function AuthFields({
         />
       )}
       {credentials && (
-        <Field
+        <PasswordField
           label={t("auth.password")}
-          hint={mode === "register" ? t("auth.passwordHint") : undefined}
-          type="password"
           autoComplete={mode === "register" ? "new-password" : "current-password"}
           value={values.password}
-          onChange={(e) => onChange.password(e.target.value)}
-          required
+          onChange={onChange.password}
+          showPolicy={mode === "register"}
         />
       )}
       {second && (
@@ -177,7 +179,15 @@ export function LoginModal({ onSignedIn }: Props) {
           enter(result.user);
         }
       } else if (mode === "register") {
-        const result = await registerAccount({ handle, displayName: displayName || handle, password });
+        // The same rules the server applies: say what is wrong without a round trip.
+        if (handleProblem(handle) !== null)
+          throw new Error(t(`auth.handleProblem.${handleProblem(handle)}`));
+        if (!passwordAcceptable(password)) throw new Error(t("auth.passwordRejected"));
+        const result = await registerAccount({
+          handle,
+          displayName: displayName || handle,
+          password,
+        });
         setSession(result.user);
         setRecoveryCodes(result.recoveryCodes);
         setMode("codes");
@@ -198,7 +208,12 @@ export function LoginModal({ onSignedIn }: Props) {
   const copyKey = mode === "login" ? "signIn" : mode;
   const title = t(`auth.${copyKey}Title`);
   const body = t(`auth.${copyKey}Body`);
-  const submitLabel = mode === "register" ? t("auth.createAccount") : mode === "login" ? t("auth.signIn") : t("auth.continue");
+  const submitLabel =
+    mode === "register"
+      ? t("auth.createAccount")
+      : mode === "login"
+        ? t("auth.signIn")
+        : t("auth.continue");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background overflow-y-auto">
@@ -225,7 +240,12 @@ export function LoginModal({ onSignedIn }: Props) {
                 <AuthFields
                   mode={mode}
                   values={{ handle, displayName, password, code }}
-                  onChange={{ handle: setHandle, displayName: setDisplayName, password: setPassword, code: setCode }}
+                  onChange={{
+                    handle: setHandle,
+                    displayName: setDisplayName,
+                    password: setPassword,
+                    code: setCode,
+                  }}
                 />
 
                 {error && (
@@ -238,21 +258,36 @@ export function LoginModal({ onSignedIn }: Props) {
                   {submitLabel}
                 </Button>
 
-                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <div className="space-y-2 pt-1">
                   {mode !== "login" && (
-                    <button type="button" className="underline" onClick={() => switchTo("login")}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full h-11"
+                      onClick={() => switchTo("login")}
+                    >
                       {t("auth.haveAccount")}
-                    </button>
+                    </Button>
                   )}
                   {mode === "login" && (
-                    <button type="button" className="underline" onClick={() => switchTo("register")}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full h-11"
+                      onClick={() => switchTo("register")}
+                    >
                       {t("auth.noAccount")}
-                    </button>
+                    </Button>
                   )}
                   {(mode === "login" || mode === "totp") && (
-                    <button type="button" className="underline" onClick={() => switchTo("recover")}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full h-11"
+                      onClick={() => switchTo("recover")}
+                    >
                       {t("auth.useRecoveryCode")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </form>
