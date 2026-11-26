@@ -14,6 +14,10 @@ Batch from Faku's review of `local/all` (accounts + #7, #8, #9, #10).
 - [x] No button to show the password. Eye/EyeOff toggle with i18n `aria-label`; component test. (v0.0.7)
 - [x] No username validation. One shared module for client and server (`handleProblem`), plus `GET /api/auth/handle` for availability; API and component tests. Not checked in a browser. (v0.0.7)
 
+## Login on `dev` (reported after the merge)
+
+- [~] After clearing cookies the app stays on the home page, and `GET /api/src/auth-rules.ts` is blocked. Cause: the dev proxy forwarded every `/api*` path to the API, including `/api/src/*`, which is where Vite serves the `@shared` alias to the browser. `LoginModal` imports `@shared/auth-rules`, so the guard's island never hydrated. Fix: proxy only `^/api/(?!src/)` (`astro.config.mjs`). Verified: `/api/src/auth-rules.ts` 200, `/api/health` 200, `/api/me` 401 through the proxy. Not yet verified in a browser. Dev only: production bundles the shared code. (v0.0.7)
+
 ## Decisions to review
 
 - [ ] Keep MongoDB or move to another database. Pending Faku's decision.

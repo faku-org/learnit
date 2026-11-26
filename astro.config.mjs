@@ -16,7 +16,9 @@ export default defineConfig({
     plugins: [tailwindcss()],
     server: {
       proxy: {
-        '/api': `http://localhost:${apiPort}`,
+        // `/api/src/*` is NOT the API: it is the `@shared` alias below, which Vite serves to the browser
+        // from that path in dev. Forwarding it would break every island that imports shared code.
+        '^/api/(?!src/)': `http://localhost:${apiPort}`,
       },
     },
     resolve: {
