@@ -67,7 +67,8 @@ export const recoverAccount = (data: { handle: string; code: string }) =>
   post<{ status: "ok"; user: AccountUser }>("/api/auth/2fa/recover", data);
 export const logoutAccount = () => post<{ status: "ok" }>("/api/auth/logout");
 
-export const startTotpSetup = () => post<{ secret: string; otpauth: string }>("/api/auth/2fa/setup", {});
+export const startTotpSetup = () =>
+  post<{ secret: string; otpauth: string }>("/api/auth/2fa/setup", {});
 export const confirmTotpSetup = (code: string) =>
   post<{ status: "ok"; totpEnabled: true }>("/api/auth/2fa/setup", { code });
 export const disableTotp = (password: string) =>
@@ -482,7 +483,11 @@ export const deleteVocabulary = (id: string) =>
 
 /** Fetches synthesized speech as a playable blob. `language` is the app's
  * language name (e.g. "japanese"), not a BCP-47 code — the backend maps it. */
-export async function synthesizeSpeech(text: string, language: string, voice?: string): Promise<Blob> {
+export async function synthesizeSpeech(
+  text: string,
+  language: string,
+  voice?: string,
+): Promise<Blob> {
   const res = await fetch(apiUrl("/api/speak/tts"), {
     method: "POST",
     credentials: "include",
@@ -540,3 +545,14 @@ export const gradeSpeakResponse = (data: {
     method: "POST",
     body: JSON.stringify(data),
   });
+
+export type HandleCheck = {
+  valid: boolean;
+  /** `null` when the handle breaks a format rule, so availability was not asked. */
+  available: boolean | null;
+  reason?: "length" | "charset" | "reserved" | "taken";
+  handle?: string;
+};
+
+export const checkHandle = (handle: string) =>
+  request<HandleCheck>(`/api/auth/handle?handle=${encodeURIComponent(handle)}`);

@@ -51,6 +51,8 @@ export const LIMITS = {
   auth: { windowMs: 15 * 60_000, max: 40 } satisfies Limit,
   /** Password guesses against one handle, wherever they come from. */
   login: { windowMs: 15 * 60_000, max: 10 } satisfies Limit,
+  /** "Is this handle free?" while typing: per address, so it cannot be used to walk the user list. */
+  handleCheck: { windowMs: 60_000, max: 30 } satisfies Limit,
   /** Public speech synthesis: it costs a request to Microsoft per call. */
   tts: { windowMs: 60_000, max: 30 } satisfies Limit,
 };
@@ -94,7 +96,10 @@ export interface GoogleProfile {
 /** `local-part` of an email as a handle candidate: letters, digits, dot, dash, underscore; 3 to 30 long. */
 export function handleBase(email: string, name: string): string {
   const source = email.split("@")[0] || name || "user";
-  const clean = source.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").replace(/^[^a-z0-9]+/, "");
+  const clean = source
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]+/g, "_")
+    .replace(/^[^a-z0-9]+/, "");
   const padded = clean.length >= 3 ? clean : `${clean}user`;
   return padded.slice(0, 26);
 }
@@ -120,7 +125,10 @@ async function sealEmail(email: string): Promise<string | null> {
  * Gives a pre-accounts Google user (googleId, email, name; no handle) the fields the account core needs. The
  * plaintext `email` goes away when the encrypted copy is stored.
  */
-export async function backfillLegacyUser(doc: Record<string, unknown>, now = new Date()): Promise<void> {
+export async function backfillLegacyUser(
+  doc: Record<string, unknown>,
+  now = new Date(),
+): Promise<void> {
   if (typeof doc.handle === "string" && doc.handle) return;
   const email = typeof doc.email === "string" ? doc.email : "";
   const name = typeof doc.name === "string" ? doc.name : "";
@@ -141,7 +149,10 @@ export async function backfillLegacyUser(doc: Record<string, unknown>, now = new
 }
 
 /** Signs a Google profile in, creating or backfilling the account. `null` when the account is suspended. */
-export async function signInWithGoogle(profile: GoogleProfile, now = new Date()): Promise<Session | null> {
+export async function signInWithGoogle(
+  profile: GoogleProfile,
+  now = new Date(),
+): Promise<Session | null> {
   const db = await getDB();
   const users = db.collection(COLLECTIONS.users);
 

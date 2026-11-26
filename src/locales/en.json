@@ -59,7 +59,6 @@
     "handle": "Handle",
     "displayName": "Display name",
     "password": "Password",
-    "passwordHint": "At least 10 characters, mixing at least two kinds.",
     "totpCode": "6-digit code",
     "recoveryCode": "Recovery code",
     "createAccount": "Create account",
@@ -67,7 +66,31 @@
     "continue": "Continue",
     "haveAccount": "I already have an account",
     "noAccount": "Create an account",
-    "useRecoveryCode": "Use a recovery code"
+    "useRecoveryCode": "Use a recovery code",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "rule": {
+      "length": "10 to 200 characters",
+      "variety": "At least two kinds: lowercase, uppercase, numbers, symbols",
+      "common": "Not one of the most common passwords"
+    },
+    "ruleMet": "(met)",
+    "ruleUnmet": "(not met)",
+    "strength": "Strength: {{level}}",
+    "strengthLevel": {
+      "weak": "weak",
+      "medium": "medium",
+      "strong": "strong"
+    },
+    "passwordRejected": "That password does not meet the requirements above.",
+    "handleHint": "3 to 30 characters: letters, numbers, dot, hyphen or underscore.",
+    "handleAvailable": "Available.",
+    "handleTaken": "That handle is already taken.",
+    "handleProblem": {
+      "length": "The handle needs 3 to 30 characters.",
+      "charset": "Use letters, numbers, dot, hyphen or underscore, starting with a letter or number.",
+      "reserved": "That handle is reserved."
+    }
   },
   "feedback": {
     "title": "How are the exercises?",

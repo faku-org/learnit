@@ -2,6 +2,7 @@ import type { AccountUser } from "@wefaber/accounts";
 import { CHALLENGE_MS, challengeCookie, sessionCookie } from "@wefaber/accounts";
 import { Elysia, t } from "elysia";
 import { appUrl, exchangeGoogleCode, googleAuthUrl } from "../auth";
+import { type HandleProblem, handleProblem } from "../auth-rules";
 import { getDB } from "../db";
 import { forUser } from "../db/scoped";
 import {
@@ -20,7 +21,10 @@ import {
 
 const OAUTH_STATE_COOKIE = "learnit_oauth_state";
 
-type Cookies = Record<string, { set(options: Record<string, unknown>): void; remove(): void } | undefined>;
+type Cookies = Record<
+  string,
+  { set(options: Record<string, unknown>): void; remove(): void } | undefined
+>;
 
 /** What the client may see of an account. Never a hash, never a secret. */
 export async function publicUser(user: AccountUser) {
@@ -37,13 +41,19 @@ export async function publicUser(user: AccountUser) {
 }
 
 const setSession = (cookie: Cookies, session: { token: string; expiresAt: Date }) =>
-  cookie[SESSION_COOKIE]?.set({ value: session.token, ...sessionCookie(session.expiresAt, cookieConfig()) });
+  cookie[SESSION_COOKIE]?.set({
+    value: session.token,
+    ...sessionCookie(session.expiresAt, cookieConfig()),
+  });
 
 const sameOrigin = (request: Request): boolean => {
   const origin = request.headers.get("origin");
   if (!origin) return true;
   try {
-    return new URL(origin).host === new URL(request.url).host || origin === (process.env.APP_URL ?? "http://localhost:4321");
+    return (
+      new URL(origin).host === new URL(request.url).host ||
+      origin === (process.env.APP_URL ?? "http://localhost:4321")
+    );
   } catch {
     return false;
   }
@@ -55,9 +65,15 @@ const registerBody = t.Object({
   password: t.String({ maxLength: 200 }),
   email: t.Optional(t.String({ maxLength: 300 })),
 });
-const loginBody = t.Object({ handle: t.String({ maxLength: 60 }), password: t.String({ maxLength: 200 }) });
+const loginBody = t.Object({
+  handle: t.String({ maxLength: 60 }),
+  password: t.String({ maxLength: 200 }),
+});
 const codeBody = t.Object({ code: t.String({ maxLength: 20 }) });
-const recoverBody = t.Object({ handle: t.String({ maxLength: 60 }), code: t.String({ maxLength: 20 }) });
+const recoverBody = t.Object({
+  handle: t.String({ maxLength: 60 }),
+  code: t.String({ maxLength: 20 }),
+});
 const passwordBody = t.Object({ password: t.String({ maxLength: 200 }) });
 const patchMeBody = t.Object({
   displayName: t.Optional(t.String({ maxLength: 120 })),
@@ -65,7 +81,10 @@ const patchMeBody = t.Object({
   currentPassword: t.Optional(t.String({ maxLength: 200 })),
   newPassword: t.Optional(t.String({ maxLength: 200 })),
 });
-const deleteMeBody = t.Object({ confirm: t.String({ maxLength: 60 }), password: t.Optional(t.String({ maxLength: 200 })) });
+const deleteMeBody = t.Object({
+  confirm: t.String({ maxLength: 60 }),
+  password: t.Optional(t.String({ maxLength: 200 })),
+});
 
 export const accountRoutes = new Elysia({ name: "learnit-accounts" })
   /** Rate limit on everything that tries credentials, and a same-origin check on anything that changes state. */
@@ -105,7 +124,10 @@ export const accountRoutes = new Elysia({ name: "learnit-accounts" })
       setSession(cookie as Cookies, await accounts.startSession(created.value.user.id));
       set.status = 201;
       // Shown once: the store keeps only the sha256.
-      return { user: await publicUser(created.value.user), recoveryCodes: created.value.recoveryCodes };
+      return {
+        user: await publicUser(created.value.user),
+        recoveryCodes: created.value.recoveryCodes,
+      };
     },
     { body: registerBody },
   )
@@ -126,7 +148,10 @@ export const accountRoutes = new Elysia({ name: "learnit-accounts" })
           setSession(cookie as Cookies, outcome.session);
           return { status: "ok", user: await publicUser(outcome.user) };
         case "totp":
-          (cookie as Cookies)[CHALLENGE_COOKIE]?.set({ value: outcome.challenge, ...challengeCookie(CHALLENGE_MS, cookieConfig()) });
+          (cookie as Cookies)[CHALLENGE_COOKIE]?.set({
+            value: outcome.challenge,
+            ...challengeCookie(CHALLENGE_MS, cookieConfig()),
+          });
           return { status: "totp_required" };
         case "suspended":
           set.status = 403;
@@ -186,6 +211,36 @@ export const accountRoutes = new Elysia({ name: "learnit-accounts" })
     return { status: "ok" };
   })
 
+  /**
+   * Live availability for the sign-up form. The format verdict comes from the account core (`normaliseHandle`, the
+   * same function `register` runs), so the client and `register` cannot disagree on what is valid. Rate limited per
+   * address; a hit costs one limiter token whether or not the handle exists.
+   */
+  .get(
+    "/api/auth/handle",
+    async ({ query, request, server, set }) => {
+      const allowance = limiter.take(`handle:${addressOf(request, server)}`, LIMITS.handleCheck);
+      if (!allowance.ok) {
+        set.status = 429;
+        set.headers["retry-after"] = String(allowance.retryAfter);
+        return { error: "demasiados intentos, esperá un rato", code: "rate_limited" };
+      }
+
+      const checked = accounts.normaliseHandle(query.handle);
+      if (!checked.ok) {
+        // The core only says why in prose; the shared rules name the rule. A refusal the shared rules do not know
+        // can only be the product's reserved list.
+        const reason: HandleProblem = handleProblem(query.handle) ?? "reserved";
+        return { valid: false, available: null, reason, error: checked.error };
+      }
+      const taken = (await store.findUserByHandle(checked.value)) !== null;
+      return taken
+        ? { valid: true, available: false, reason: "taken" as const, handle: checked.value }
+        : { valid: true, available: true, handle: checked.value };
+    },
+    { query: t.Object({ handle: t.String({ maxLength: 60 }) }) },
+  )
+
   /* --- Google, a linked way in ------------------------------------------- */
 
   .get("/api/auth/google", ({ cookie }) => {
@@ -201,26 +256,39 @@ export const accountRoutes = new Elysia({ name: "learnit-accounts" })
     return new Response(null, { status: 302, headers: { Location: googleAuthUrl(state) } });
   })
 
-  .get("/api/auth/google/callback", async ({ query, cookie, request }) => {
-    const states = cookie as Cookies;
-    const expected = readCookie(request.headers.get("cookie"), OAUTH_STATE_COOKIE);
-    states[OAUTH_STATE_COOKIE]?.remove();
+  .get(
+    "/api/auth/google/callback",
+    async ({ query, cookie, request }) => {
+      const states = cookie as Cookies;
+      const expected = readCookie(request.headers.get("cookie"), OAUTH_STATE_COOKIE);
+      states[OAUTH_STATE_COOKIE]?.remove();
 
-    const fail = (reason: string) =>
-      new Response(null, { status: 302, headers: { Location: appUrl(`/?auth_error=${reason}`) } });
+      const fail = (reason: string) =>
+        new Response(null, {
+          status: 302,
+          headers: { Location: appUrl(`/?auth_error=${reason}`) },
+        });
 
-    if (query.error || !query.code) return fail("denied");
-    if (!expected || query.state !== expected) return fail("failed");
+      if (query.error || !query.code) return fail("denied");
+      if (!expected || query.state !== expected) return fail("failed");
 
-    const profile = await exchangeGoogleCode(query.code);
-    if (!profile) return fail("failed");
+      const profile = await exchangeGoogleCode(query.code);
+      if (!profile) return fail("failed");
 
-    const session = await signInWithGoogle(profile);
-    if (!session) return fail("failed");
+      const session = await signInWithGoogle(profile);
+      if (!session) return fail("failed");
 
-    setSession(states, session);
-    return new Response(null, { status: 302, headers: { Location: appUrl("/learn") } });
-  }, { query: t.Object({ code: t.Optional(t.String()), error: t.Optional(t.String()), state: t.Optional(t.String()) }) })
+      setSession(states, session);
+      return new Response(null, { status: 302, headers: { Location: appUrl("/learn") } });
+    },
+    {
+      query: t.Object({
+        code: t.Optional(t.String()),
+        error: t.Optional(t.String()),
+        state: t.Optional(t.String()),
+      }),
+    },
+  )
 
   /* --- Me ---------------------------------------------------------------- */
 
@@ -243,7 +311,11 @@ export const accountRoutes = new Elysia({ name: "learnit-accounts" })
       }
 
       if (body.newPassword !== undefined) {
-        const changed = await accounts.changePassword(user, body.currentPassword ?? "", body.newPassword);
+        const changed = await accounts.changePassword(
+          user,
+          body.currentPassword ?? "",
+          body.newPassword,
+        );
         if (!changed.ok) {
           set.status = 422;
           return { error: changed.error };
