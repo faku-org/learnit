@@ -454,5 +454,9 @@
     "toastError": "Could not complete that.",
     "toast2faOn": "Two-step verification is on",
     "toast2faOff": "Two-step verification is off"
+  },
+  "status": {
+    "dbDown": "We can't reach the database right now. Your progress is safe; we'll reconnect on our own.",
+    "retry": "Retry now"
   }
 }

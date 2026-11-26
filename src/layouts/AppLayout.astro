@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import { Sidebar } from "../components/Sidebar";
 import { ToasterWrapper } from "../components/ToasterWrapper";
+import { DbStatusBanner } from "../components/DbStatusBanner";
 import "../styles/global.css";
 
 interface Props {
@@ -41,5 +42,6 @@ const currentPath = new URL(Astro.request.url).pathname;
       <slot />
     </main>
     <ToasterWrapper client:only="react" />
+    <DbStatusBanner client:only="react" />
   </body>
 </html>
