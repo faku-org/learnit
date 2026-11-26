@@ -2,7 +2,8 @@ import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
 import { ObjectId, type Db } from "mongodb";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
-import { connectDB, getDB } from "./db";
+import { connectDB, getDB, mongoTarget, onConnected, pingDB } from "./db";
+import { dbUnavailableBody, isDbUnavailable } from "./db-errors";
 import {
   GoalSchema,
   VocabularySchema,
@@ -434,20 +435,54 @@ async function requireUser(
 
 // ── App ───────────────────────────────────────────────────────────────────────
 
+// Indexes and seeds run whenever a first connection is made, so a database that comes up after the API does is
+// still prepared properly.
+onConnected(async (db) => {
+  await seedTaxonomy(db);
+  await ensureSourceIndexes(db);
+  await ensureAccountIndexes(db);
+});
+
 export const app = new Elysia()
   .use(cors({ origin: process.env.APP_URL ?? "http://localhost:4321", credentials: true }))
+  // Registered before the routes so every one of them, plugins included, answers 503 (not a stack trace) when
+  // the database is down.
+  .onError(({ error, set }) => {
+    if (!isDbUnavailable(error)) return;
+    set.status = 503;
+    return dbUnavailableBody();
+  })
   .onStart(async () => {
-    const db = await connectDB();
-    await seedTaxonomy(db);
-    await ensureSourceIndexes(db);
-    await ensureAccountIndexes(db);
+    try {
+      await connectDB();
+    } catch (error) {
+      if (!isDbUnavailable(error)) throw error;
+      // Serve anyway: /api/health says the process is up, /api/ready says it cannot work yet, and the first
+      // request after Mongo returns reconnects on its own.
+      console.error(
+        `[db] cannot reach ${mongoTarget()}: the API is up but not ready. Start MongoDB or fix MONGO_URI.`,
+      );
+    }
   })
   .use(accountRoutes)
 
+  // Liveness: the process answers. Says nothing about its dependencies.
   .get("/api/health", () => ({
     status: "ok",
     timestamp: new Date().toISOString(),
   }))
+
+  // Readiness: can it actually serve? 503 while MongoDB does not answer.
+  .get("/api/ready", async ({ set }) => {
+    try {
+      await pingDB();
+      return { status: "ready", timestamp: new Date().toISOString() };
+    } catch (error) {
+      if (!isDbUnavailable(error)) throw error;
+      set.status = 503;
+      return dbUnavailableBody();
+    }
+  })
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Goals (user-scoped)

@@ -442,5 +442,9 @@
     "toastError": "No se pudo completar.",
     "toast2faOn": "Verificación en dos pasos activada",
     "toast2faOff": "Verificación en dos pasos desactivada"
+  },
+  "status": {
+    "dbDown": "No podemos conectar con la base de datos ahora. Tu progreso está a salvo; vamos a reconectar solos.",
+    "retry": "Reintentar ahora"
   }
 }

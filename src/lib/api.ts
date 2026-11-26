@@ -6,9 +6,32 @@
 export const apiUrl = (path: string): string =>
   typeof window === "undefined" ? path : new URL(path, window.location.origin).href;
 
+/** Listeners told when the API says its database is down (`503 { error: { code: "db_unavailable" } }`). */
+const dbDownListeners = new Set<() => void>();
+export function onDbUnavailable(fn: () => void): () => void {
+  dbDownListeners.add(fn);
+  return () => dbDownListeners.delete(fn);
+}
+
 async function fail(res: Response): Promise<never> {
-  const error = await res.json().catch(() => ({ error: res.statusText }));
-  throw new Error((error as { error?: string }).error || "Request failed");
+  const body = (await res.json().catch(() => ({ error: res.statusText }))) as {
+    error?: string | { code?: string; message?: string };
+  };
+  const error = body.error;
+  if (typeof error === "object" && error !== null) {
+    if (error.code === "db_unavailable") for (const fn of dbDownListeners) fn();
+    throw new Error(error.message || "Request failed");
+  }
+  throw new Error(error || "Request failed");
+}
+
+/** `true` when the API reports it can reach its database (`GET /api/ready`). A network failure counts as not ready. */
+export async function isApiReady(): Promise<boolean> {
+  try {
+    return (await fetch(apiUrl("/api/ready"), { credentials: "include" })).ok;
+  } catch {
+    return false;
+  }
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -67,7 +90,8 @@ export const recoverAccount = (data: { handle: string; code: string }) =>
   post<{ status: "ok"; user: AccountUser }>("/api/auth/2fa/recover", data);
 export const logoutAccount = () => post<{ status: "ok" }>("/api/auth/logout");
 
-export const startTotpSetup = () => post<{ secret: string; otpauth: string }>("/api/auth/2fa/setup", {});
+export const startTotpSetup = () =>
+  post<{ secret: string; otpauth: string }>("/api/auth/2fa/setup", {});
 export const confirmTotpSetup = (code: string) =>
   post<{ status: "ok"; totpEnabled: true }>("/api/auth/2fa/setup", { code });
 export const disableTotp = (password: string) =>
@@ -482,7 +506,11 @@ export const deleteVocabulary = (id: string) =>
 
 /** Fetches synthesized speech as a playable blob. `language` is the app's
  * language name (e.g. "japanese"), not a BCP-47 code — the backend maps it. */
-export async function synthesizeSpeech(text: string, language: string, voice?: string): Promise<Blob> {
+export async function synthesizeSpeech(
+  text: string,
+  language: string,
+  voice?: string,
+): Promise<Blob> {
   const res = await fetch(apiUrl("/api/speak/tts"), {
     method: "POST",
     credentials: "include",
