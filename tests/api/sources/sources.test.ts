@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { decodeEntities, htmlToText, normalizeWhitespace, tagText, xmlToText } from "../../../api/src/sources/http";
+import {
+  decodeEntities,
+  htmlToText,
+  normalizeWhitespace,
+  tagText,
+  xmlToText,
+} from "../../../api/src/sources/http";
 import { excerptFor, locatePassage } from "../../../api/src/sources/excerpt";
 import { resolveWork } from "../../../api/src/sources/perseus";
 
@@ -81,13 +87,15 @@ describe("locating a claimed passage", () => {
 
 describe("Perseus catalog resolution", () => {
   test("resolves an English author and title", () => {
-    expect(resolveWork({ author: "Thucydides", work: "History of the Peloponnesian War" })?.id)
-      .toBe("tlg0003.tlg001");
+    expect(
+      resolveWork({ author: "Thucydides", work: "History of the Peloponnesian War" })?.id,
+    ).toBe("tlg0003.tlg001");
   });
 
   test("resolves a Spanish author and title", () => {
-    expect(resolveWork({ author: "Tucídides", work: "Guerra del Peloponeso" })?.id)
-      .toBe("tlg0003.tlg001");
+    expect(resolveWork({ author: "Tucídides", work: "Guerra del Peloponeso" })?.id).toBe(
+      "tlg0003.tlg001",
+    );
   });
 
   test("resolves a Latin title the student typed instead of the English one", () => {

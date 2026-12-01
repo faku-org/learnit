@@ -183,7 +183,10 @@ export function calibrationStagePrompt(
  * Least-recently-used pick from the spec's rotation pool, so a student sees
  * variety without the server having to remember more than the last few types.
  */
-export function pickNextType(spec: { exerciseTypes: ExerciseType[] }, recent: string[]): ExerciseType {
+export function pickNextType(
+  spec: { exerciseTypes: ExerciseType[] },
+  recent: string[],
+): ExerciseType {
   const pool = spec.exerciseTypes;
   const counts = new Map<ExerciseType, number>(pool.map((t) => [t, 0]));
   for (const t of recent) {

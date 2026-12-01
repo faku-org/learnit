@@ -48,8 +48,16 @@ describe("LessonSummary", () => {
     render(
       <LessonSummary
         summary={{
-          pass: 1, topicName: "Greetings", total: 10, correct: 8, wrong: 2, gaveUp: 0,
-          durationMs: 300_000, accuracy: 0.8, points: 40, mostCommonErrorType: null,
+          pass: 1,
+          topicName: "Greetings",
+          total: 10,
+          correct: 8,
+          wrong: 2,
+          gaveUp: 0,
+          durationMs: 300_000,
+          accuracy: 0.8,
+          points: 40,
+          mostCommonErrorType: null,
           improvement: { previousAccuracy: 0.6, delta: 0.2 },
         }}
         onClose={() => {}}
@@ -67,7 +75,19 @@ describe("LessonSummary", () => {
     let closed = false;
     render(
       <LessonSummary
-        summary={{ pass: 1, topicName: "Greetings", total: 1, correct: 1, wrong: 0, gaveUp: 0, durationMs: 0, accuracy: 1, points: 10, mostCommonErrorType: null, improvement: null }}
+        summary={{
+          pass: 1,
+          topicName: "Greetings",
+          total: 1,
+          correct: 1,
+          wrong: 0,
+          gaveUp: 0,
+          durationMs: 0,
+          accuracy: 1,
+          points: 10,
+          mostCommonErrorType: null,
+          improvement: null,
+        }}
         nextTopicName="Numbers"
         onClose={() => (closed = true)}
       />,
@@ -82,8 +102,14 @@ describe("SectionSummary", () => {
     render(
       <SectionSummary
         summary={{
-          moduleName: "Basics", lessonsCompleted: 2, totalPoints: 80, bonus: 10, total: 20,
-          correct: 16, accuracy: 0.8, durationMs: 600_000,
+          moduleName: "Basics",
+          lessonsCompleted: 2,
+          totalPoints: 80,
+          bonus: 10,
+          total: 20,
+          correct: 16,
+          accuracy: 0.8,
+          durationMs: 600_000,
           hardestTopic: { topicName: "Numbers", accuracy: 0.5 },
         }}
         onClose={() => {}}

@@ -30,7 +30,10 @@ function foldWithMap(text: string): { folded: string; map: number[] } {
   let pendingSpace = false;
 
   for (let i = 0; i < text.length; i++) {
-    const normalized = text[i].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const normalized = text[i]
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
     if (normalized === "" || !WORD_CHARACTER.test(normalized)) {
       pendingSpace = chars.length > 0;
       continue;
@@ -91,7 +94,11 @@ export function excerptAround(text: string, at: number): string | null {
   const slice = text.slice(Math.max(0, at), Math.max(0, at) + MAX_EXCERPT);
   if (slice.trim().length < 40) return null;
   // Prefer to end on a sentence rather than mid-word.
-  const lastStop = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("· "), slice.lastIndexOf("\n"));
+  const lastStop = Math.max(
+    slice.lastIndexOf(". "),
+    slice.lastIndexOf("· "),
+    slice.lastIndexOf("\n"),
+  );
   const cut = lastStop > MAX_EXCERPT * 0.4 ? slice.slice(0, lastStop + 1) : slice;
   return normalizeWhitespace(cut);
 }

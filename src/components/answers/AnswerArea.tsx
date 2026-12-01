@@ -14,17 +14,22 @@ import { MathInput } from "./MathInput";
 /** The empty answer for a spec: what the field holds before the student types. */
 export function initialAnswerFor(spec: GradingSpec): StudentAnswer {
   switch (spec.mode) {
-    case "choice": return { kind: "choice", index: null };
-    case "set": return { kind: "set", selections: {} };
-    case "order": return { kind: "order", items: [] };
-    default: return { kind: "text", value: "" };
+    case "choice":
+      return { kind: "choice", index: null };
+    case "set":
+      return { kind: "set", selections: {} };
+    case "order":
+      return { kind: "order", items: [] };
+    default:
+      return { kind: "text", value: "" };
   }
 }
 
 /** Whether there is enough of an answer to submit. Never judges correctness. */
 export function isAnswerComplete(spec: GradingSpec, answer: StudentAnswer): boolean {
   switch (spec.mode) {
-    case "choice": return answer.kind === "choice" && answer.index !== null;
+    case "choice":
+      return answer.kind === "choice" && answer.index !== null;
     case "set":
       return (
         answer.kind === "set" &&
@@ -32,8 +37,13 @@ export function isAnswerComplete(spec: GradingSpec, answer: StudentAnswer): bool
         Object.keys(answer.selections).length === spec.pairs.length
       );
     case "order":
-      return answer.kind === "order" && answer.items.length === spec.items.length && spec.items.length > 0;
-    default: return answer.kind === "text" && answer.value.trim().length > 0;
+      return (
+        answer.kind === "order" &&
+        answer.items.length === spec.items.length &&
+        spec.items.length > 0
+      );
+    default:
+      return answer.kind === "text" && answer.value.trim().length > 0;
   }
 }
 
@@ -71,11 +81,18 @@ export function AnswerArea({
       );
 
     case "set":
-      return <SetAnswer pairs={spec.pairs} value={value} onChange={onChange} submitted={submitted} />;
+      return (
+        <SetAnswer pairs={spec.pairs} value={value} onChange={onChange} submitted={submitted} />
+      );
 
     case "order":
       return (
-        <OrderAnswer items={spec.items} onChange={onChange} submitted={submitted} correct={correct} />
+        <OrderAnswer
+          items={spec.items}
+          onChange={onChange}
+          submitted={submitted}
+          correct={correct}
+        />
       );
 
     case "symbolic":
@@ -112,6 +129,8 @@ export function AnswerArea({
       );
 
     case "exact":
-      return <TextAnswer value={value} onChange={onChange} onSubmit={onSubmit} submitted={submitted} />;
+      return (
+        <TextAnswer value={value} onChange={onChange} onSubmit={onSubmit} submitted={submitted} />
+      );
   }
 }

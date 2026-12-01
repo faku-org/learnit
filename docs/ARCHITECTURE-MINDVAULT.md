@@ -18,14 +18,14 @@ Design document. Version 0.2. Written against commit `cf8235d`.
 
 ## 0. Decisions taken
 
-| Question | Decision |
-|---|---|
-| Knowledge graph storage | Mongo (`knowledge_nodes`, `knowledge_edges`, `mastery_snapshots`). No Neo4j. |
-| Exam gating | Soft gate with remediation. Pass threshold 70 minimum, adjustable upward. Override allowed but stamps the assessment and pushes gaps into the next module. |
-| Domain model | Growable taxonomy tree, not a flat enum. Paths transfer across siblings. |
-| Calibration | Adaptive item bank with cohort selection. Generation only on cold start. |
-| API | GraphQL for reads, graph traversal, and subscriptions. REST retained for binary and multipart. |
-| Delivery | This document, then implementation in phases (§16). |
+| Question                | Decision                                                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Knowledge graph storage | Mongo (`knowledge_nodes`, `knowledge_edges`, `mastery_snapshots`). No Neo4j.                                                                               |
+| Exam gating             | Soft gate with remediation. Pass threshold 70 minimum, adjustable upward. Override allowed but stamps the assessment and pushes gaps into the next module. |
+| Domain model            | Growable taxonomy tree, not a flat enum. Paths transfer across siblings.                                                                                   |
+| Calibration             | Adaptive item bank with cohort selection. Generation only on cold start.                                                                                   |
+| API                     | GraphQL for reads, graph traversal, and subscriptions. REST retained for binary and multipart.                                                             |
+| Delivery                | This document, then implementation in phases (§16).                                                                                                        |
 
 Load-bearing call made without asking: **language becomes one branch of the taxonomy, not a parallel track.** Speak, Vocabulary, and TTS stay exactly as they are and mount when the active path sits under the `language` branch. Nothing about the language experience regresses.
 
@@ -73,21 +73,21 @@ The paper models a mind as a dynamic graph $G(t) = (V, E(t), W(t))$ whose identi
 
 A learning system is an easier instance of the same problem: the graph is a knowledge graph rather than a whole identity, ground truth is externally checkable, and latency between change and recognition is days rather than years.
 
-| MindVault | LearnIt |
-|---|---|
-| $\mathcal{M}$, append-only memory store | `attempts`, extended with confidence, concept links, rich context (§9). |
-| $K(t)$, knowledge index | `knowledge_nodes` + `knowledge_edges` (§8). |
-| `version_de` / `EVOLUCIONA_DE` | `mastery_snapshots.evolvesFrom`. Mastery never updated in place. Spine of the design. |
-| $W(t)$, weights shifting with experience | `knowledge_edges.weight`, updated as prerequisites prove out or fail to. |
-| $\phi(G(t))$, emergent global identity | The **learner profile** (§8.4). Not readable off any node. Also the clustering key for calibration cohorts (§5.3), which is the paper's idea earning its keep twice. |
-| $\mathcal{A}_{monitor}$ | The answer handler. Each attempt proposes a mastery delta against $K(t)$. |
-| $\mathcal{A}_{retro}$ | **The section exam.** Literally a retrospective pass over $\mathcal{M}(t_0 \to t_n)$ surfacing decay the monitor could not see. Strongest fit in the paper. |
-| $\Delta W = f(M(t_0), C(t_1))$ | Decay computed on read, materialized as a snapshot only when an exam or review **observes** it (§8.3). |
-| `certeza` | Per-answer confidence (§7). |
-| Preguntas proyectivas, cold start | `CalibrationFlow` already asks motivation, time, prior exposure, self-rating before any item. Generalized in §5. |
-| $\mathcal{O}_{externo}$ | The second grader (§6.6): separate call, different temperature, blind to the first. |
-| $\mathcal{O}_{humano}$ | Student appeal on a contested grade, plus the existing `feedback` difficulty signal. |
-| §6 retrospective queries | "How well did I understand X in March?" Walk `evolvesFrom`. "What decayed?" Negative-delta snapshots with `source: "decay"`. |
+| MindVault                                | LearnIt                                                                                                                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| $\mathcal{M}$, append-only memory store  | `attempts`, extended with confidence, concept links, rich context (§9).                                                                                              |
+| $K(t)$, knowledge index                  | `knowledge_nodes` + `knowledge_edges` (§8).                                                                                                                          |
+| `version_de` / `EVOLUCIONA_DE`           | `mastery_snapshots.evolvesFrom`. Mastery never updated in place. Spine of the design.                                                                                |
+| $W(t)$, weights shifting with experience | `knowledge_edges.weight`, updated as prerequisites prove out or fail to.                                                                                             |
+| $\phi(G(t))$, emergent global identity   | The **learner profile** (§8.4). Not readable off any node. Also the clustering key for calibration cohorts (§5.3), which is the paper's idea earning its keep twice. |
+| $\mathcal{A}_{monitor}$                  | The answer handler. Each attempt proposes a mastery delta against $K(t)$.                                                                                            |
+| $\mathcal{A}_{retro}$                    | **The section exam.** Literally a retrospective pass over $\mathcal{M}(t_0 \to t_n)$ surfacing decay the monitor could not see. Strongest fit in the paper.          |
+| $\Delta W = f(M(t_0), C(t_1))$           | Decay computed on read, materialized as a snapshot only when an exam or review **observes** it (§8.3).                                                               |
+| `certeza`                                | Per-answer confidence (§7).                                                                                                                                          |
+| Preguntas proyectivas, cold start        | `CalibrationFlow` already asks motivation, time, prior exposure, self-rating before any item. Generalized in §5.                                                     |
+| $\mathcal{O}_{externo}$                  | The second grader (§6.6): separate call, different temperature, blind to the first.                                                                                  |
+| $\mathcal{O}_{humano}$                   | Student appeal on a contested grade, plus the existing `feedback` difficulty signal.                                                                                 |
+| §6 retrospective queries                 | "How well did I understand X in March?" Walk `evolvesFrom`. "What decayed?" Negative-delta snapshots with `source: "decay"`.                                         |
 
 Deliberate divergence: MindVault §3.4 proposes continuous finetuning of $\mathcal{A}$. For LearnIt that is premature. Feeding structured assessment output back into prompt context (§6.4) captures most of the value and is inspectable and reversible. Finetuning stays on the roadmap.
 
@@ -143,10 +143,10 @@ A path stores its full lineage, not a single label:
 ```ts
 export const PathSchema = z.object({
   userId: z.string(),
-  subject: z.string().min(1),            // "Macroeconomics", free text from the user
+  subject: z.string().min(1), // "Macroeconomics", free text from the user
   /** Root-to-leaf taxonomy ids. Denormalized so every query filters on it cheaply. */
-  taxonomy: z.array(z.string()).min(1),  // ["social_science","economics","macroeconomics"]
-  taxonomyLeaf: z.string(),              // "macroeconomics", indexed
+  taxonomy: z.array(z.string()).min(1), // ["social_science","economics","macroeconomics"]
+  taxonomyLeaf: z.string(), // "macroeconomics", indexed
   objective: z.string().min(1),
   timeframe: z.string().nullable(),
   startingLevel: CalibrationLevelSchema,
@@ -186,16 +186,16 @@ Placement is one cheap call returning `{ taxonomy: string[], confidence: number,
 
 ```ts
 export type DomainSpec = {
-  exerciseTypes: ExerciseType[];     // merged, child-first ordering
-  blocks: BlockKind[];               // union
-  defaultGrading: GradingMode;       // override
-  persona: string;                   // override
-  rules: string[];                   // concatenated, root rules first
-  features: { speak: boolean; vocabulary: boolean; tts: boolean };  // override
-  sourceProviders: SourceProviderId[];  // union, see 4.4
+  exerciseTypes: ExerciseType[]; // merged, child-first ordering
+  blocks: BlockKind[]; // union
+  defaultGrading: GradingMode; // override
+  persona: string; // override
+  rules: string[]; // concatenated, root rules first
+  features: { speak: boolean; vocabulary: boolean; tts: boolean }; // override
+  sourceProviders: SourceProviderId[]; // union, see 4.4
 };
 
-export function resolveSpec(taxonomy: string[]): DomainSpec;  // memoized
+export function resolveSpec(taxonomy: string[]): DomainSpec; // memoized
 ```
 
 So `formal_science` contributes "every formula MUST be a latex block", `mathematics` adds the numeric grading default and the plot block, and `calculus` adds only what is specific to calculus. Most leaves add nothing, which is the point: the tree can be deep without the registry becoming unmaintainable.
@@ -211,8 +211,8 @@ When a student who has studied Macroeconomics starts Microeconomics, the two pat
 ```ts
 type TransferRef = {
   fromPathId: string;
-  sharedAncestor: string;          // "economics"
-  distance: number;                // taxonomy hops between leaves
+  sharedAncestor: string; // "economics"
+  distance: number; // taxonomy hops between leaves
   carriedConcepts: { conceptId: string; mastery: number; decayAdjusted: number }[];
   skippedModules: { index: number; reason: string }[];
   compressedModules: { index: number; from: number; to: number; reason: string }[];
@@ -222,7 +222,7 @@ type TransferRef = {
 At path creation, if a sibling path exists within the taxonomy:
 
 1. Collect concepts from the source path with `decayAdjusted` mastery above threshold (§8.3, so a year-old mastery does not count as fresh).
-2. Pass them into `buildPathOutlinePrompt` as *already known*, with the instruction to skip, compress, or reframe rather than reteach.
+2. Pass them into `buildPathOutlinePrompt` as _already known_, with the instruction to skip, compress, or reframe rather than reteach.
 3. Mark modules that would be pure repetition as `skipped`, and modules with partial overlap as `compressed` with a shorter topic list.
 4. Concepts carry into the new path as the **same graph nodes**, not copies. This is open question #4 from v0.1, answered yes: a concept links to several topics across several paths, and mastery is a property of the concept, not of the path that taught it.
 
@@ -258,13 +258,13 @@ Exercises gain an optional `blocks: ContentBlock[]`. Legacy documents render thr
 
 ```ts
 export type ContentBlock =
-  | { kind: "text";    value: string }
-  | { kind: "latex";   value: string; display?: boolean }
-  | { kind: "plot";    spec: PlotSpec }
+  | { kind: "text"; value: string }
+  | { kind: "latex"; value: string; display?: boolean }
+  | { kind: "plot"; spec: PlotSpec }
   | { kind: "diagram"; spec: DiagramSpec }
-  | { kind: "source";  ref: SourceRef }          // see 4.4
-  | { kind: "code";    lang: string; value: string; highlight?: number[] }
-  | { kind: "table";   headers: string[]; rows: string[][]; caption?: string };
+  | { kind: "source"; ref: SourceRef } // see 4.4
+  | { kind: "code"; lang: string; value: string; highlight?: number[] }
+  | { kind: "table"; headers: string[]; rows: string[][]; caption?: string };
 ```
 
 ### 4.1 Security constraint, non-negotiable
@@ -280,7 +280,8 @@ type PlotSpec = {
   type: "function" | "scatter" | "vector" | "bar" | "number_line";
   domain?: [number, number];
   range?: [number, number];
-  xLabel?: string; yLabel?: string;
+  xLabel?: string;
+  yLabel?: string;
   grid?: boolean;
   series: {
     label?: string;
@@ -306,8 +307,16 @@ Free-body diagrams, circuits, and geometry do not fit a flowchart tool, which ru
 type DiagramSpec = {
   viewBox: [number, number, number, number];
   elements: (
-    | { t: "line"; x1: number; y1: number; x2: number; y2: number;
-        arrow?: "end" | "both" | "none"; dashed?: boolean; label?: string }
+    | {
+        t: "line";
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        arrow?: "end" | "both" | "none";
+        dashed?: boolean;
+        label?: string;
+      }
     | { t: "circle"; cx: number; cy: number; r: number; fill?: boolean; label?: string }
     | { t: "rect"; x: number; y: number; w: number; h: number; label?: string }
     | { t: "arc"; cx: number; cy: number; r: number; start: number; end: number; label?: string }
@@ -351,22 +360,26 @@ Provider interface, one implementation per backend:
 type SourceProvider = {
   id: SourceProviderId;
   /** Confirm a proposed citation exists and return the real text. */
-  verify(claim: { author?: string; work?: string; passage?: string }): Promise<SourceCandidate | null>;
+  verify(claim: {
+    author?: string;
+    work?: string;
+    passage?: string;
+  }): Promise<SourceCandidate | null>;
   search(query: string, opts: { lang?: string; era?: string }): Promise<SourceCandidate[]>;
 };
 ```
 
 Providers, chosen per taxonomy branch via `DomainSpec.sourceProviders`:
 
-| Provider | Branch | Why |
-|---|---|---|
-| **Perseus Digital Library** | classics, ancient_history | Canonical Greek and Latin texts with stable URNs and existing translations. The right tool for "fragmentos de texto antiguo". |
-| **Wikisource** | history, literature, philosophy | Broad public-domain primary text with stable titles. |
-| **Project Gutenberg** | literature | Full public-domain works. |
-| **Crossref / OpenAlex** | natural_science, social_science | DOI resolution and metadata verification for academic claims. |
-| **arXiv** | physics, mathematics, computing | Preprint full text. |
-| **xAI Live Search / Perplexity** | any | General fallback when no structured provider covers the claim. Returns citations, which are then verified against a structured provider where possible. |
-| **DuckDuckGo** | any | Last-resort free fallback, lowest trust weight. |
+| Provider                         | Branch                          | Why                                                                                                                                                     |
+| -------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Perseus Digital Library**      | classics, ancient_history       | Canonical Greek and Latin texts with stable URNs and existing translations. The right tool for "fragmentos de texto antiguo".                           |
+| **Wikisource**                   | history, literature, philosophy | Broad public-domain primary text with stable titles.                                                                                                    |
+| **Project Gutenberg**            | literature                      | Full public-domain works.                                                                                                                               |
+| **Crossref / OpenAlex**          | natural_science, social_science | DOI resolution and metadata verification for academic claims.                                                                                           |
+| **arXiv**                        | physics, mathematics, computing | Preprint full text.                                                                                                                                     |
+| **xAI Live Search / Perplexity** | any                             | General fallback when no structured provider covers the claim. Returns citations, which are then verified against a structured provider where possible. |
+| **DuckDuckGo**                   | any                             | Last-resort free fallback, lowest trust weight.                                                                                                         |
 
 Flow: the generator proposes a citation, the provider chain verifies it, and on failure the block is dropped and regenerated once. A source that cannot be verified never reaches the student. Verified sources are cached in the shared `sources` collection, so the retrieval cost amortizes exactly like the exercise bank.
 
@@ -378,7 +391,7 @@ Every source block still carries a visible provenance line with the provider and
 
 ### 4.6 LaTeX answer input
 
-For quantitative domains the student needs to *write* mathematics, not only read it. Free-text mathematics is ambiguous for both the student and the grader; LaTeX is unambiguous for both.
+For quantitative domains the student needs to _write_ mathematics, not only read it. Free-text mathematics is ambiguous for both the student and the grader; LaTeX is unambiguous for both.
 
 `src/components/answers/MathInput.tsx`:
 
@@ -468,7 +481,7 @@ The centrepiece of the request, and the piece that does not exist in any form to
 
 ### 6.1 Trigger and routing
 
-`advanceTopic` (LearnPage.tsx:117) currently walks straight from the last topic of module *m* into module *m+1*. It stops at the boundary instead:
+`advanceTopic` (LearnPage.tsx:117) currently walks straight from the last topic of module _m_ into module _m+1_. It stops at the boundary instead:
 
 ```ts
 progress.pendingExam = { moduleIndex: m, blueprintReady: false };
@@ -495,12 +508,12 @@ difficultyModifier = 1.0
 
 Allocation:
 
-| Share | Kind | Purpose |
-|---|---|---|
-| 40% | Weakest topics by accuracy and gave-up count | Test what is actually shaky |
-| 30% | Even coverage of remaining topics | Prevent blind spots |
-| 20% | **Synthesis**, crossing two topics | What makes it an exam rather than more practice |
-| 10% | **Carry-forward** from earlier modules | Probe decay. The latency measurement of MindVault §2.5. |
+| Share | Kind                                         | Purpose                                                 |
+| ----- | -------------------------------------------- | ------------------------------------------------------- |
+| 40%   | Weakest topics by accuracy and gave-up count | Test what is actually shaky                             |
+| 30%   | Even coverage of remaining topics            | Prevent blind spots                                     |
+| 20%   | **Synthesis**, crossing two topics           | What makes it an exam rather than more practice         |
+| 10%   | **Carry-forward** from earlier modules       | Probe decay. The latency measurement of MindVault §2.5. |
 
 Exam conditions differ from practice deliberately: one notch harder, no hints, no "I don't know", no skip, one attempt per item, confidence required on every item, no SRS credit during the exam.
 
@@ -516,31 +529,38 @@ Generation is two or three parallel calls batched by type family. Blueprints are
 ```ts
 type ExamReport = {
   examId: string;
-  moduleIndex: number; moduleName: string;
-  attempt: number;                 // retakes are new documents, never overwrites
-  score: number;                   // 0-100
+  moduleIndex: number;
+  moduleName: string;
+  attempt: number; // retakes are new documents, never overwrites
+  score: number; // 0-100
   passed: boolean;
-  passThreshold: number;           // 70 floor, raised for prerequisite-heavy modules
-  itemCount: number; correctCount: number; durationMs: number;
+  passThreshold: number; // 70 floor, raised for prerequisite-heavy modules
+  itemCount: number;
+  correctCount: number;
+  durationMs: number;
 
   byTopic: {
-    topicIndex: number; topicName: string;
-    asked: number; correct: number; accuracy: number;
+    topicIndex: number;
+    topicName: string;
+    asked: number;
+    correct: number;
+    accuracy: number;
     verdict: "solid" | "shaky" | "weak";
   }[];
 
   byConcept: { conceptId: string; name: string; mastery: number; delta: number }[];
 
   confidence: {
-    brier: number;                                           // lower is better
-    overconfident: { itemId: string; topicName: string }[];   // sure and wrong
-    underconfident: { itemId: string; topicName: string }[];  // unsure and right
+    brier: number; // lower is better
+    overconfident: { itemId: string; topicName: string }[]; // sure and wrong
+    underconfident: { itemId: string; topicName: string }[]; // unsure and right
   };
 
   misconceptions: { statement: string; evidence: string[]; conceptId?: string }[];
 
   retention: {
-    carriedForwardCorrect: number; carriedForwardTotal: number;
+    carriedForwardCorrect: number;
+    carriedForwardTotal: number;
     decayedTopics: TopicRef[];
   };
 
@@ -563,10 +583,10 @@ type NextSectionPlan = {
   reviewTopics: { topicIndex: number; topicName: string; reason: string; weight: number }[];
   reviewSchedule: { topicKey: string; dueAfterExercises: number }[];
   pacing: "slow_down" | "hold" | "accelerate";
-  emphasisTypes: ExerciseType[];       // "you fail derivations, not recall"
+  emphasisTypes: ExerciseType[]; // "you fail derivations, not recall"
   deemphasisTypes: ExerciseType[];
   tips: { title: string; body: string }[];
-  structure: string;                   // prose: how to attack the next section
+  structure: string; // prose: how to attack the next section
   prerequisiteGaps: { conceptName: string; fromModuleIndex: number }[];
 };
 ```
@@ -682,7 +702,7 @@ Concepts are emitted by the topic generator: each topic gains `concepts: string[
 
 Current mastery is the latest snapshot per concept, served from an index on `{ userId, conceptId, createdAt: -1 }`.
 
-The split between `createdAt` and `detectedAt` is the point of §2.5. Decay happens continuously and silently; it is only ever *recognized* when something looks back and measures it.
+The split between `createdAt` and `detectedAt` is the point of §2.5. Decay happens continuously and silently; it is only ever _recognized_ when something looks back and measures it.
 
 ### 8.3 Decay observed, not simulated
 
@@ -710,7 +730,7 @@ type LearnerProfile = {
   retention: { avgHalfLifeDays: number };
   strongestConcepts: ConceptRef[];
   weakestConcepts: ConceptRef[];
-  blockedBy: { concept: ConceptRef; blocking: ConceptRef[] }[];   // $graphLookup
+  blockedBy: { concept: ConceptRef; blocking: ConceptRef[] }[]; // $graphLookup
   /** Cohort assignment for calibration item selection. See 5.3. */
   clusterId: string | null;
 };
@@ -733,22 +753,24 @@ export const AttemptSchema = z.object({
   // ... all existing fields unchanged ...
 
   conceptIds: z.array(z.string()).default([]),
-  confidence: z.number().min(1).max(4).nullable().default(null),   // certeza
+  confidence: z.number().min(1).max(4).nullable().default(null), // certeza
   gradingMode: GradingModeSchema.default("exact"),
-  score: z.number().min(0).max(1).default(0),                      // partial credit
+  score: z.number().min(0).max(1).default(0), // partial credit
   /** Set when the semantic fallback overturned a deterministic mismatch. */
   semanticOverride: z.boolean().default(false),
   misconceptionIds: z.array(z.string()).default([]),
   examId: z.string().nullable().default(null),
 
   /** MindVault "contexto": the situation the memory was formed in. */
-  context: z.object({
-    sessionPosition: z.number(),
-    timeOfDay: z.number(),                  // 0-23
-    daysSinceTopicFirstSeen: z.number(),
-    afterGiveUp: z.boolean(),
-    inExam: z.boolean(),
-  }).optional(),
+  context: z
+    .object({
+      sessionPosition: z.number(),
+      timeOfDay: z.number(), // 0-23
+      daysSinceTopicFirstSeen: z.number(),
+      afterGiveUp: z.boolean(),
+      inExam: z.boolean(),
+    })
+    .optional(),
 });
 ```
 
@@ -766,16 +788,30 @@ The context block makes retrospective analysis possible: "you are 20% worse afte
 export type GradingMode = "exact" | "numeric" | "set" | "order" | "choice" | "rubric" | "symbolic";
 
 type GradingSpec =
-  | { mode: "exact";    answer: string; accept?: string[];
-                        normalize?: "language" | "strict" | "loose" }
-  | { mode: "numeric";  value: number; tolerance: number; relative?: boolean;
-                        unit?: string; sigFigs?: number }
-  | { mode: "choice";   correctIndex: number }
-  | { mode: "set";      pairs: { left: string; right: string }[] }
-  | { mode: "order";    items: string[] }
+  | {
+      mode: "exact";
+      answer: string;
+      accept?: string[];
+      normalize?: "language" | "strict" | "loose";
+    }
+  | {
+      mode: "numeric";
+      value: number;
+      tolerance: number;
+      relative?: boolean;
+      unit?: string;
+      sigFigs?: number;
+    }
+  | { mode: "choice"; correctIndex: number }
+  | { mode: "set"; pairs: { left: string; right: string }[] }
+  | { mode: "order"; items: string[] }
   | { mode: "symbolic"; latex: string; variables: string[] }
-  | { mode: "rubric";   criteria: { id: string; description: string; weight: number }[];
-                        modelAnswer: string; passScore: number };
+  | {
+      mode: "rubric";
+      criteria: { id: string; description: string; weight: number }[];
+      modelAnswer: string;
+      passScore: number;
+    };
 ```
 
 ### 10.2 Free-form answers, the semantic fallback
@@ -851,7 +887,7 @@ type Query {
   progress(pathId: ID!): Progress
   # client-specified depth is the reason this is GraphQL at all
   knowledgeGraph(pathId: ID, taxonomy: [String!], depth: Int = 2): KnowledgeGraph!
-  concept(id: ID!): Concept                     # includes masteryHistory via evolvesFrom
+  concept(id: ID!): Concept # includes masteryHistory via evolvesFrom
   profile: LearnerProfile!
   assessments(pathId: ID!): [Assessment!]!
   statsOverview(pathId: ID): StatsOverview!
@@ -870,10 +906,10 @@ type Mutation {
 }
 
 type Subscription {
-  examGeneration(examId: ID!): ExamGenerationProgress!   # 2-3 LLM calls, streamed
+  examGeneration(examId: ID!): ExamGenerationProgress! # 2-3 LLM calls, streamed
   moduleHydration(pathId: ID!, moduleIndex: Int!): HydrationProgress!
   exercisePrefetch(topicKey: String!): PrefetchState!
-  masteryUpdated: MasteryDelta!                          # live knowledge map
+  masteryUpdated: MasteryDelta! # live knowledge map
 }
 ```
 
@@ -946,12 +982,12 @@ i18n: roughly 140 new keys across `en.json` and `es.json`, which hold 292 each t
 
 ## 13. Dependencies
 
-| Package | Why |
-|---|---|
-| `katex` | LaTeX rendering, self-hosted with fonts |
-| `graphql`, `graphql-yoga`, `graphql-ws` | GraphQL server and subscription transport |
-| `@graphql-codegen/*` (dev) | Typed client operations, replacing Elysia's inference |
-| `dataloader` | Batching for graph resolvers, non-optional at any real depth |
+| Package                                 | Why                                                          |
+| --------------------------------------- | ------------------------------------------------------------ |
+| `katex`                                 | LaTeX rendering, self-hosted with fonts                      |
+| `graphql`, `graphql-yoga`, `graphql-ws` | GraphQL server and subscription transport                    |
+| `@graphql-codegen/*` (dev)              | Typed client operations, replacing Elysia's inference        |
+| `dataloader`                            | Batching for graph resolvers, non-optional at any real depth |
 
 Source providers are HTTP APIs behind the `SourceProvider` interface, no SDKs. Everything in §4.2, §4.3, §4.6, and the force-directed map is in-house.
 
@@ -961,16 +997,16 @@ Source providers are HTTP APIs behind the `SourceProvider` interface, no SDKs. E
 
 **No destructive migration, no downtime, and the app keeps working if the script never runs.**
 
-| Data | Approach |
-|---|---|
-| `paths` | `$set { subject: language, taxonomy: ["language", <lang>], taxonomyLeaf: <lang> }`. Read-time fallback `subject ?? language` everywhere, so the script is an optimization rather than a prerequisite. |
-| `exercises` | `topicKey` becomes `${taxonomyLeaf}:${topic}:${level}`. For language paths `taxonomyLeaf === language.toLowerCase()`, so **every existing key resolves unchanged** and the shared bank is not invalidated. |
-| Exercise docs without `blocks` | `ContentBlocks` falls back to `question` / `sentence` / `sourceText`. No backfill. |
-| `attempts` | New fields optional with defaults. The stats aggregation already tolerates missing fields. |
-| `progress` | `pendingExam` optional; absent means none pending. |
-| `preferences.nativeLanguage` | Field kept, display label becomes "explanation language". It already serves that role for every domain. |
-| In-flight paths | Students mid-path get exams from their next module boundary onward. Earlier modules are never examined. |
-| REST clients | REST stays live alongside GraphQL until the client has migrated. |
+| Data                           | Approach                                                                                                                                                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paths`                        | `$set { subject: language, taxonomy: ["language", <lang>], taxonomyLeaf: <lang> }`. Read-time fallback `subject ?? language` everywhere, so the script is an optimization rather than a prerequisite.      |
+| `exercises`                    | `topicKey` becomes `${taxonomyLeaf}:${topic}:${level}`. For language paths `taxonomyLeaf === language.toLowerCase()`, so **every existing key resolves unchanged** and the shared bank is not invalidated. |
+| Exercise docs without `blocks` | `ContentBlocks` falls back to `question` / `sentence` / `sourceText`. No backfill.                                                                                                                         |
+| `attempts`                     | New fields optional with defaults. The stats aggregation already tolerates missing fields.                                                                                                                 |
+| `progress`                     | `pendingExam` optional; absent means none pending.                                                                                                                                                         |
+| `preferences.nativeLanguage`   | Field kept, display label becomes "explanation language". It already serves that role for every domain.                                                                                                    |
+| In-flight paths                | Students mid-path get exams from their next module boundary onward. Earlier modules are never examined.                                                                                                    |
+| REST clients                   | REST stays live alongside GraphQL until the client has migrated.                                                                                                                                           |
 
 ---
 
@@ -1024,13 +1060,13 @@ Dependencies: 1 gates everything. 2 gates 4. 5 wants 4 for its richest signal bu
 
 ## 17. Resolved from v0.1
 
-| # | Question | Resolution |
-|---|---|---|
-| 1 | Exam length | Proportional to topic count with a difficulty modifier, clamped 6 to 16 (§6.2). |
-| 2 | Pass threshold | 70 minimum, raised for prerequisite-heavy modules by graph out-degree (§6.3). |
-| 3 | Confidence cadence | Configurable interval in Settings, default every 5th practice item, always in exams (§7). |
-| 4 | Cross-path knowledge graph | Yes. Nodes are shared, `taughtIn` is an array, mastery belongs to the concept (§8.1). This is what makes path transfer work (§3.4). |
-| 5 | Language-specific exam format | Yes. `spoken_response` and `listening_comprehension` items through the existing xAI pipeline, Phase 8 (§6.8). |
+| #   | Question                      | Resolution                                                                                                                          |
+| --- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Exam length                   | Proportional to topic count with a difficulty modifier, clamped 6 to 16 (§6.2).                                                     |
+| 2   | Pass threshold                | 70 minimum, raised for prerequisite-heavy modules by graph out-degree (§6.3).                                                       |
+| 3   | Confidence cadence            | Configurable interval in Settings, default every 5th practice item, always in exams (§7).                                           |
+| 4   | Cross-path knowledge graph    | Yes. Nodes are shared, `taughtIn` is an array, mastery belongs to the concept (§8.1). This is what makes path transfer work (§3.4). |
+| 5   | Language-specific exam format | Yes. `spoken_response` and `listening_comprehension` items through the existing xAI pipeline, Phase 8 (§6.8).                       |
 
 ## 18. Still open
 
@@ -1042,4 +1078,4 @@ Dependencies: 1 gates everything. 2 gates 4. 5 wants 4 for its richest signal bu
 
 ---
 
-*Written 30 July 2026 against commit `cf8235d`. Version 0.2.*
+_Written 30 July 2026 against commit `cf8235d`. Version 0.2._

@@ -25,7 +25,10 @@ const path = {
     {
       name: "Basics",
       order: 0,
-      topics: [{ name: "Greetings", order: 0 }, { name: "Numbers", order: 1 }],
+      topics: [
+        { name: "Greetings", order: 0 },
+        { name: "Numbers", order: 1 },
+      ],
     },
   ],
 };
@@ -76,7 +79,10 @@ describe("LearnPage", () => {
         HttpResponse.json({ currentStreak: 1, longestStreak: 1 }),
       ),
       http.post("http://localhost/api/exercises/answer", () =>
-        HttpResponse.json({ points: 10, sessionTotals: { total: 1, correct: 1, points: 10, pass: 1 } }),
+        HttpResponse.json({
+          points: 10,
+          sessionTotals: { total: 1, correct: 1, points: 10, pass: 1 },
+        }),
       ),
     );
 
@@ -146,7 +152,10 @@ describe("LearnPage", () => {
       http.get("http://localhost/api/progress", () => HttpResponse.json(progress)),
       http.get("http://localhost/api/exercises/next", () => HttpResponse.json(choiceExercise)),
       http.post("http://localhost/api/exercises/answer", () =>
-        HttpResponse.json({ points: 0, sessionTotals: { total: 1, correct: 0, points: 0, pass: 0 } }),
+        HttpResponse.json({
+          points: 0,
+          sessionTotals: { total: 1, correct: 0, points: 0, pass: 0 },
+        }),
       ),
     );
 
@@ -168,7 +177,10 @@ describe("LearnPage", () => {
       http.get("http://localhost/api/progress", () => HttpResponse.json(progress)),
       http.get("http://localhost/api/exercises/next", () => HttpResponse.json(choiceExercise)),
       http.post("http://localhost/api/exercises/answer", () =>
-        HttpResponse.json({ points: 0, sessionTotals: { total: 1, correct: 0, points: 0, pass: 0 } }),
+        HttpResponse.json({
+          points: 0,
+          sessionTotals: { total: 1, correct: 0, points: 0, pass: 0 },
+        }),
       ),
       http.post("http://localhost/api/exercises/explain", () =>
         HttpResponse.json({

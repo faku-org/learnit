@@ -12,9 +12,22 @@ import { TRUST, type SourceCandidate, type SourceClaim, type SourceProvider } fr
 
 /** Wikisource runs per language; the claim's language picks the subdomain. */
 const SUBDOMAINS: Record<string, string> = {
-  english: "en", spanish: "es", french: "fr", german: "de", italian: "it",
-  portuguese: "pt", latin: "la", greek: "el", russian: "ru", eng: "en",
-  spa: "es", fre: "fr", ger: "de", ita: "it", lat: "la", grc: "el",
+  english: "en",
+  spanish: "es",
+  french: "fr",
+  german: "de",
+  italian: "it",
+  portuguese: "pt",
+  latin: "la",
+  greek: "el",
+  russian: "ru",
+  eng: "en",
+  spa: "es",
+  fre: "fr",
+  ger: "de",
+  ita: "it",
+  lat: "la",
+  grc: "el",
 };
 
 type SearchResponse = {

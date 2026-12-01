@@ -1,6 +1,14 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, ChevronRight, Loader2, RotateCcw, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Loader2,
+  RotateCcw,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -268,8 +276,7 @@ export function CalibrationFlow({
   const askedQuestionsRef = useRef<string[]>([]);
   const usedTopicsRef = useRef<string[]>([]);
 
-  const projectionDone =
-    projection.dailyTime && projection.priorExposure && projection.selfRating;
+  const projectionDone = projection.dailyTime && projection.priorExposure && projection.selfRating;
 
   const loadStage = async (nextStage: number, nextLevel: CalibrationProbeLevel) => {
     setLoading(true);
@@ -375,10 +382,10 @@ export function CalibrationFlow({
   const totalAsked = stages.reduce((n, s) => n + s.total, 0);
 
   const selfAssessment =
-    level && projection.selfRating
-      ? compareSelfAssessment(projection.selfRating, level)
-      : null;
-  const selfRatingKey = options.selfRatings.find((r) => r.value === projection.selfRating)?.labelKey;
+    level && projection.selfRating ? compareSelfAssessment(projection.selfRating, level) : null;
+  const selfRatingKey = options.selfRatings.find(
+    (r) => r.value === projection.selfRating,
+  )?.labelKey;
   const selfRatingLabel = selfRatingKey ? t(selfRatingKey) : undefined;
 
   return (
@@ -626,7 +633,9 @@ export function CalibrationFlow({
                         <Loader2 size={14} className="animate-spin" />
                       ) : (
                         <>
-                          {currentQ + 1 >= questions.length ? t("calibration.seeResults") : t("common.next")}
+                          {currentQ + 1 >= questions.length
+                            ? t("calibration.seeResults")
+                            : t("common.next")}
                           <ChevronRight size={14} />
                         </>
                       )}
@@ -709,7 +718,8 @@ export function CalibrationFlow({
                       {t("calibration.selfRatedPrefix")}{" "}
                       <span className="text-foreground font-medium">"{selfRatingLabel}"</span>.{" "}
                       {selfAssessment === "matched" && t("calibration.selfMatchedMsg")}
-                      {selfAssessment === "underestimated" && t("calibration.selfUnderestimatedMsg")}
+                      {selfAssessment === "underestimated" &&
+                        t("calibration.selfUnderestimatedMsg")}
                       {selfAssessment === "overestimated" && t("calibration.selfOverestimatedMsg")}
                     </p>
                   </CardContent>

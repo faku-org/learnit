@@ -7,7 +7,13 @@ import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
 
 type Topic = { name: string; order: number; description?: string };
-type Module = { name: string; description?: string; focus?: string; order: number; topics?: Topic[] };
+type Module = {
+  name: string;
+  description?: string;
+  focus?: string;
+  order: number;
+  topics?: Topic[];
+};
 
 export type { Module as RoadmapModule, Topic as RoadmapTopic };
 
@@ -160,7 +166,7 @@ export function PathRoadmap({
                           <span className="flex-1 leading-tight">
                             {hydratingModules.includes(mIdx)
                               ? t("roadmap.designingLessons")
-                              : mod.focus ?? t("roadmap.adaptsToProgress")}
+                              : (mod.focus ?? t("roadmap.adaptsToProgress"))}
                           </span>
                         </div>
                       )}

@@ -130,11 +130,13 @@ async function writeCache(
     trust: candidate.trust,
     verifiedAt: now,
   };
-  await db.collection("sources").updateOne(
-    key,
-    { $set: doc, $setOnInsert: { usageCount: 0 }, $inc: { usageCount: 1 } },
-    { upsert: true },
-  );
+  await db
+    .collection("sources")
+    .updateOne(
+      key,
+      { $set: doc, $setOnInsert: { usageCount: 0 }, $inc: { usageCount: 1 } },
+      { upsert: true },
+    );
   const stored = await readCache(db, key);
   return stored ?? { ...doc, usageCount: 1 };
 }
@@ -184,10 +186,13 @@ Return ONLY valid JSON: { "translation": "the translation" }`,
     const translation = typeof result.translation === "string" ? result.translation.trim() : "";
     if (translation === "") return { translation: null, machine: false };
 
-    await db.collection("sources").updateOne(
-      { provider: stored.provider, externalId: stored.externalId },
-      { $set: { [`translations.${key}`]: translation } },
-    ).catch(() => {});
+    await db
+      .collection("sources")
+      .updateOne(
+        { provider: stored.provider, externalId: stored.externalId },
+        { $set: { [`translations.${key}`]: translation } },
+      )
+      .catch(() => {});
     return { translation, machine: true };
   } catch {
     return { translation: null, machine: false };
@@ -249,9 +254,10 @@ export async function verifyClaim(
   if (!best) return null;
 
   const stored = await writeCache(db, best.candidate, best.provider.cacheText);
-  const { translation, machine } = stored.text && stored.lang !== languageCode(nativeLanguage)
-    ? await translateFor(db, stored, nativeLanguage)
-    : { translation: stored.translation, machine: false };
+  const { translation, machine } =
+    stored.text && stored.lang !== languageCode(nativeLanguage)
+      ? await translateFor(db, stored, nativeLanguage)
+      : { translation: stored.translation, machine: false };
 
   return {
     sourceId: `${stored.provider}:${stored.externalId}`,
@@ -272,8 +278,13 @@ export async function verifyClaim(
 }
 
 const LANGUAGE_CODES: Record<string, string> = {
-  english: "en", spanish: "es", french: "fr", german: "de", italian: "it",
-  portuguese: "pt", dutch: "nl",
+  english: "en",
+  spanish: "es",
+  french: "fr",
+  german: "de",
+  italian: "it",
+  portuguese: "pt",
+  dutch: "nl",
 };
 
 function languageCode(nativeLanguage: string): string {

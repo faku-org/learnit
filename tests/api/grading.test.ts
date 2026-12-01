@@ -177,10 +177,12 @@ describe("structural grading", () => {
 
   test("ordering compares position by position", () => {
     const spec: GradingSpec = { mode: "order", items: ["ich", "gehe", "nach", "Hause"] };
-    expect(gradeDeterministic(spec, { kind: "order", items: ["ich", "gehe", "nach", "Hause"] }).correct)
-      .toBe(true);
-    expect(gradeDeterministic(spec, { kind: "order", items: ["gehe", "ich", "nach", "Hause"] }).score)
-      .toBe(0.5);
+    expect(
+      gradeDeterministic(spec, { kind: "order", items: ["ich", "gehe", "nach", "Hause"] }).correct,
+    ).toBe(true);
+    expect(
+      gradeDeterministic(spec, { kind: "order", items: ["gehe", "ich", "nach", "Hause"] }).score,
+    ).toBe(0.5);
   });
 });
 
@@ -243,9 +245,19 @@ describe("parseGradingSpec", () => {
   });
 
   test("parses an exact spec and filters the accept list", () => {
-    expect(parseGradingSpec({ mode: "exact", answer: "x" })).toEqual({ mode: "exact", answer: "x", accept: undefined, normalize: undefined });
-    expect(parseGradingSpec({ mode: "exact", answer: "x", accept: ["y", 3, ""], normalize: "loose" })).toEqual({
-      mode: "exact", answer: "x", accept: ["y"], normalize: "loose",
+    expect(parseGradingSpec({ mode: "exact", answer: "x" })).toEqual({
+      mode: "exact",
+      answer: "x",
+      accept: undefined,
+      normalize: undefined,
+    });
+    expect(
+      parseGradingSpec({ mode: "exact", answer: "x", accept: ["y", 3, ""], normalize: "loose" }),
+    ).toEqual({
+      mode: "exact",
+      answer: "x",
+      accept: ["y"],
+      normalize: "loose",
     });
   });
 
@@ -254,11 +266,26 @@ describe("parseGradingSpec", () => {
   });
 
   test("parses a numeric spec with validated tolerance and sig figs", () => {
-    expect(parseGradingSpec({ mode: "numeric", value: 9.81, tolerance: 0.01, relative: true, unit: "m/s^2" })).toMatchObject({
-      mode: "numeric", value: 9.81, tolerance: 0.01, relative: true, unit: "m/s^2",
+    expect(
+      parseGradingSpec({
+        mode: "numeric",
+        value: 9.81,
+        tolerance: 0.01,
+        relative: true,
+        unit: "m/s^2",
+      }),
+    ).toMatchObject({
+      mode: "numeric",
+      value: 9.81,
+      tolerance: 0.01,
+      relative: true,
+      unit: "m/s^2",
     });
-    expect(parseGradingSpec({ mode: "numeric", value: 9.81, tolerance: -1, sigFigs: 4.7 })).toMatchObject({
-      tolerance: undefined, sigFigs: 5,
+    expect(
+      parseGradingSpec({ mode: "numeric", value: 9.81, tolerance: -1, sigFigs: 4.7 }),
+    ).toMatchObject({
+      tolerance: undefined,
+      sigFigs: 5,
     });
   });
 
@@ -267,26 +294,37 @@ describe("parseGradingSpec", () => {
   });
 
   test("parses a choice spec and rejects a negative index", () => {
-    expect(parseGradingSpec({ mode: "choice", correctIndex: 2 })).toEqual({ mode: "choice", correctIndex: 2 });
+    expect(parseGradingSpec({ mode: "choice", correctIndex: 2 })).toEqual({
+      mode: "choice",
+      correctIndex: 2,
+    });
     expect(parseGradingSpec({ mode: "choice", correctIndex: -1 })).toBeNull();
     expect(parseGradingSpec({ mode: "choice", correctIndex: 1.5 })).toBeNull();
   });
 
   test("parses a set spec and drops malformed pairs", () => {
-    expect(parseGradingSpec({ mode: "set", pairs: [{ left: "a", right: "1" }, { right: "2" }, "x"] })).toEqual({
-      mode: "set", pairs: [{ left: "a", right: "1" }],
+    expect(
+      parseGradingSpec({ mode: "set", pairs: [{ left: "a", right: "1" }, { right: "2" }, "x"] }),
+    ).toEqual({
+      mode: "set",
+      pairs: [{ left: "a", right: "1" }],
     });
     expect(parseGradingSpec({ mode: "set", pairs: [{ right: "2" }] })).toBeNull();
   });
 
   test("parses an order spec and filters non-strings", () => {
-    expect(parseGradingSpec({ mode: "order", items: ["a", 3, "b"] })).toEqual({ mode: "order", items: ["a", "b"] });
+    expect(parseGradingSpec({ mode: "order", items: ["a", 3, "b"] })).toEqual({
+      mode: "order",
+      items: ["a", "b"],
+    });
     expect(parseGradingSpec({ mode: "order", items: [] })).toBeNull();
   });
 
   test("parses a symbolic spec", () => {
     expect(parseGradingSpec({ mode: "symbolic", latex: "x^2", variables: ["x"] })).toEqual({
-      mode: "symbolic", latex: "x^2", variables: ["x"],
+      mode: "symbolic",
+      latex: "x^2",
+      variables: ["x"],
     });
     expect(parseGradingSpec({ mode: "symbolic", latex: " " })).toBeNull();
   });
@@ -295,7 +333,11 @@ describe("parseGradingSpec", () => {
     const spec = parseGradingSpec({
       mode: "rubric",
       modelAnswer: "limit exists",
-      criteria: [{ id: "c1", description: "uses definition", weight: 2 }, { description: "" }, null],
+      criteria: [
+        { id: "c1", description: "uses definition", weight: 2 },
+        { description: "" },
+        null,
+      ],
       passScore: 0.7,
     });
     expect(spec).toMatchObject({ mode: "rubric", modelAnswer: "limit exists", passScore: 0.7 });
@@ -338,7 +380,10 @@ describe("answerToText", () => {
 describe("block sanitizing", () => {
   test("drops kinds the domain does not allow", () => {
     const blocks = sanitizeBlocks(
-      [{ kind: "latex", value: "x^2" }, { kind: "code", lang: "js", value: "1" }],
+      [
+        { kind: "latex", value: "x^2" },
+        { kind: "code", lang: "js", value: "1" },
+      ],
       ["text", "latex"],
     );
     expect(blocks).toHaveLength(1);
@@ -372,16 +417,18 @@ describe("block sanitizing", () => {
 
   test("keeps only recognized diagram primitives", () => {
     const blocks = sanitizeBlocks(
-      [{
-        kind: "diagram",
-        spec: {
-          viewBox: [0, 0, 100, 100],
-          elements: [
-            { t: "line", x1: 0, y1: 0, x2: 10, y2: 10 },
-            { t: "script", src: "evil.js" },
-          ],
+      [
+        {
+          kind: "diagram",
+          spec: {
+            viewBox: [0, 0, 100, 100],
+            elements: [
+              { t: "line", x1: 0, y1: 0, x2: 10, y2: 10 },
+              { t: "script", src: "evil.js" },
+            ],
+          },
         },
-      }],
+      ],
       ["diagram"],
     );
     expect((blocks[0] as { spec: { elements: unknown[] } }).spec.elements).toHaveLength(1);

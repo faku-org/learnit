@@ -1,13 +1,29 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Target, ArrowRight, Loader2, Check, Trash2, Plus, ChevronLeft, Sparkles } from "lucide-react";
+import {
+  Target,
+  ArrowRight,
+  Loader2,
+  Check,
+  Trash2,
+  Plus,
+  ChevronLeft,
+  Sparkles,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  generatePath, getPaths, deletePath, updatePreferences, getPreferences,
-  classifySubject, checkScope,
-  type CalibrationLevel, type Classification, type ScopeReport,
+  generatePath,
+  getPaths,
+  deletePath,
+  updatePreferences,
+  getPreferences,
+  classifySubject,
+  checkScope,
+  type CalibrationLevel,
+  type Classification,
+  type ScopeReport,
 } from "@/lib/api";
 import { CalibrationFlow } from "@/components/CalibrationFlow";
 import { TaxonomyBreadcrumb } from "@/components/TaxonomyBreadcrumb";
@@ -184,7 +200,10 @@ function GoalsInner() {
       const generated = path as unknown as LearningPath;
       await updatePreferences({ activePathId: generated._id });
       setActivePathId(generated._id);
-      setPaths((prev) => [{ ...generated, active: true }, ...prev.map((p) => ({ ...p, active: false }))]);
+      setPaths((prev) => [
+        { ...generated, active: true },
+        ...prev.map((p) => ({ ...p, active: false })),
+      ]);
       setNewPath(generated);
       setShowForm(false);
       setSubject("");
@@ -216,7 +235,10 @@ function GoalsInner() {
 
       {/* Existing paths */}
       {loadingPaths ? (
-        <motion.div variants={itemVariants} className="flex items-center gap-2 text-muted-foreground text-sm mb-6">
+        <motion.div
+          variants={itemVariants}
+          className="flex items-center gap-2 text-muted-foreground text-sm mb-6"
+        >
           <Loader2 size={14} className="animate-spin" />
           {t("goals.loadingPaths")}
         </motion.div>
@@ -228,10 +250,7 @@ function GoalsInner() {
             return (
               <Card
                 key={path._id}
-                className={cn(
-                  "transition-colors",
-                  isActive && "border-primary/40 bg-primary/5",
-                )}
+                className={cn("transition-colors", isActive && "border-primary/40 bg-primary/5")}
               >
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-3">
@@ -248,7 +267,10 @@ function GoalsInner() {
                       <p className="text-xs text-muted-foreground mt-1 leading-snug">
                         {path.objective}
                         {path.timeframe && (
-                          <span className="text-muted-foreground/60"> &middot; {path.timeframe}</span>
+                          <span className="text-muted-foreground/60">
+                            {" "}
+                            &middot; {path.timeframe}
+                          </span>
                         )}
                       </p>
                     </div>
@@ -339,7 +361,9 @@ function GoalsInner() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">{t("goals.subjectLabel")}</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">
+                        {t("goals.subjectLabel")}
+                      </label>
                       <Input
                         placeholder={t("goals.subjectPlaceholder")}
                         value={subject}
@@ -351,7 +375,9 @@ function GoalsInner() {
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">{t("goals.objectiveLabel")}</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">
+                        {t("goals.objectiveLabel")}
+                      </label>
                       <Input
                         placeholder={t("goals.objectivePlaceholder")}
                         value={objective}
@@ -359,7 +385,9 @@ function GoalsInner() {
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-muted-foreground mb-2 block">{t("goals.timeframeLabel")}</label>
+                      <label className="text-xs text-muted-foreground mb-2 block">
+                        {t("goals.timeframeLabel")}
+                      </label>
                       <div className="flex flex-wrap gap-1.5">
                         {TIMEFRAMES.map(({ value, labelKey }) => (
                           <button
@@ -397,7 +425,11 @@ function GoalsInner() {
                             : t("goals.continueBtn")}
                       </Button>
                       {paths.length > 0 && (
-                        <Button variant="ghost" onClick={() => setShowForm(false)} className="text-muted-foreground">
+                        <Button
+                          variant="ghost"
+                          onClick={() => setShowForm(false)}
+                          className="text-muted-foreground"
+                        >
                           {t("common.cancel")}
                         </Button>
                       )}
@@ -460,7 +492,9 @@ function GoalsInner() {
                       <TaxonomyBreadcrumb
                         taxonomy={classification.taxonomy}
                         breadcrumb={classification.breadcrumb}
-                        uncertain={!classification.matchedOffline && classification.confidence < 0.7}
+                        uncertain={
+                          !classification.matchedOffline && classification.confidence < 0.7
+                        }
                         createdNode={classification.createdNode}
                         onChange={(next) =>
                           setClassification({
@@ -524,8 +558,8 @@ function GoalsInner() {
                   <div className="text-xs flex items-center gap-2 text-muted-foreground/70">
                     <Sparkles size={11} className="text-accent/60 shrink-0" />
                     <span>
-                      {mod.focus ? `${mod.focus} — ` : ""}lessons written when you get here,
-                      based on how you're doing
+                      {mod.focus ? `${mod.focus} — ` : ""}lessons written when you get here, based
+                      on how you're doing
                     </span>
                   </div>
                 )}

@@ -14,7 +14,12 @@ type Props = {
   onClose: () => void;
 };
 
-const OPTIONS: { rating: Rating; labelKey: string; descriptionKey: string; icon: React.ReactNode }[] = [
+const OPTIONS: {
+  rating: Rating;
+  labelKey: string;
+  descriptionKey: string;
+  icon: React.ReactNode;
+}[] = [
   {
     rating: "too_easy",
     labelKey: "feedback.tooEasyLabel",
@@ -102,9 +107,7 @@ export function FeedbackModal({ exerciseCount, onClose }: Props) {
                     : "border-border hover:border-primary/30 text-muted-foreground hover:text-foreground",
                 ].join(" ")}
               >
-                <span
-                  className={selected === rating ? "text-primary" : "text-muted-foreground"}
-                >
+                <span className={selected === rating ? "text-primary" : "text-muted-foreground"}>
                   {icon}
                 </span>
                 <div>
@@ -116,11 +119,7 @@ export function FeedbackModal({ exerciseCount, onClose }: Props) {
           </div>
 
           <div className="flex gap-2">
-            <Button
-              onClick={handleSubmit}
-              disabled={!selected || submitting}
-              className="flex-1"
-            >
+            <Button onClick={handleSubmit} disabled={!selected || submitting} className="flex-1">
               {submitting ? t("common.saving") : t("feedback.submit")}
             </Button>
             <Button variant="ghost" onClick={onClose} className="text-muted-foreground">

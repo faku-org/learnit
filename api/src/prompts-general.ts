@@ -68,7 +68,8 @@ const BLOCK_SCHEMAS: Record<string, string> = {
 
 /** Corpora the verification pipeline can actually check a citation against. */
 const PROVIDER_CORPORA: Record<string, string> = {
-  perseus: "Perseus (canonical Greek and Latin: Homer, Herodotus, Thucydides, Plato, Xenophon, the tragedians, Caesar, Cicero, Virgil, Horace, Ovid, Sallust, Lucretius, Catullus, Seneca, Suetonius)",
+  perseus:
+    "Perseus (canonical Greek and Latin: Homer, Herodotus, Thucydides, Plato, Xenophon, the tragedians, Caesar, Cicero, Virgil, Horace, Ovid, Sallust, Lucretius, Catullus, Seneca, Suetonius)",
   wikisource: "Wikisource (public-domain works and documents in many languages)",
   gutenberg: "Project Gutenberg (full public-domain books)",
   crossref: "Crossref (journal articles by DOI)",
@@ -333,8 +334,14 @@ export function buildGeneralModuleTopicsPrompt(
   },
 ): string {
   const {
-    objective, startingLevel, module, previousModules, nextModule, coveredTopics,
-    performance, assessmentGuidance,
+    objective,
+    startingLevel,
+    module,
+    previousModules,
+    nextModule,
+    coveredTopics,
+    performance,
+    assessmentGuidance,
   } = params;
 
   const already =
@@ -578,7 +585,11 @@ narrow enough to build a real curriculum around.
 "Kirchhoff's laws" is too narrow: it is one topic, not a curriculum.
 You are generous. Only flag a goal when it genuinely cannot be planned as stated.`;
 
-export function buildScopeCheckPrompt(subject: string, objective: string, nativeLanguage: string): string {
+export function buildScopeCheckPrompt(
+  subject: string,
+  objective: string,
+  nativeLanguage: string,
+): string {
   return `Judge the scope of this learning goal.
 
 Subject: "${subject}"

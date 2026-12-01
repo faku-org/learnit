@@ -8,13 +8,13 @@ LearnIt is a **product**: public on the internet, real users, privacy first. It 
 
 ## Shape
 
-| Part | Where | Notes |
-|---|---|---|
-| Frontend | `src/` | Astro 7 + React 19 islands, Tailwind v4, i18n `en`/`es`. Talks only to its own origin (`/api`). |
-| API | `api/src/` | One Elysia process. `app.ts` still holds most routes (legacy); new code goes in modules. |
-| Data | MongoDB | `db` name from env. Indexes are ensured at start. |
-| LLM | `api/src/llm.ts` | DeepSeek through the OpenAI SDK. The house rule (OpenRouter with ZDR) is registered debt. |
-| Shared pure code | `api/src/{expr,grading}.ts` | Imported by the client as `@shared/*`: the grade is the same on both sides. |
+| Part             | Where                       | Notes                                                                                           |
+| ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
+| Frontend         | `src/`                      | Astro 7 + React 19 islands, Tailwind v4, i18n `en`/`es`. Talks only to its own origin (`/api`). |
+| API              | `api/src/`                  | One Elysia process. `app.ts` still holds most routes (legacy); new code goes in modules.        |
+| Data             | MongoDB                     | `db` name from env. Indexes are ensured at start.                                               |
+| LLM              | `api/src/llm.ts`            | DeepSeek through the OpenAI SDK. The house rule (OpenRouter with ZDR) is registered debt.       |
+| Shared pure code | `api/src/{expr,grading}.ts` | Imported by the client as `@shared/*`: the grade is the same on both sides.                     |
 
 The browser never learns an API port. In development Astro proxies `/api` to the API (`astro.config.mjs`, port
 from `PUBLIC_API_PORT`); in production nginx does the same, so the session cookie is first-party.

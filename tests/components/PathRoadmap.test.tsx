@@ -35,7 +35,14 @@ const progress: Progress = {
 describe("PathRoadmap", () => {
   test("shows the module and its current topic", () => {
     render(
-      <PathRoadmap language="German" modules={modules} progress={progress} activeTopicKey={null} correctToAdvance={3} onTopicSelect={() => {}} />,
+      <PathRoadmap
+        language="German"
+        modules={modules}
+        progress={progress}
+        activeTopicKey={null}
+        correctToAdvance={3}
+        onTopicSelect={() => {}}
+      />,
     );
     expect(screen.getAllByText("Basics").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Greetings").length).toBeGreaterThan(0);
@@ -44,7 +51,14 @@ describe("PathRoadmap", () => {
 
   test("shows the pending placeholder for an unhydrated module", () => {
     render(
-      <PathRoadmap language="German" modules={modules} progress={progress} activeTopicKey={null} correctToAdvance={3} onTopicSelect={() => {}} />,
+      <PathRoadmap
+        language="German"
+        modules={modules}
+        progress={progress}
+        activeTopicKey={null}
+        correctToAdvance={3}
+        onTopicSelect={() => {}}
+      />,
     );
     expect(screen.getByText("Travel")).toBeInTheDocument();
   });

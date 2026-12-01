@@ -60,7 +60,10 @@ function stopAll(signal: NodeJS.Signals = "SIGTERM") {
     try {
       // On Windows `kill` ends only the direct child, so take the tree down with it.
       if (process.platform === "win32") {
-        Bun.spawnSync(["taskkill", "/pid", String(proc.pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
+        Bun.spawnSync(["taskkill", "/pid", String(proc.pid), "/T", "/F"], {
+          stdout: "ignore",
+          stderr: "ignore",
+        });
       } else {
         proc.kill(signal);
       }
@@ -68,7 +71,12 @@ function stopAll(signal: NodeJS.Signals = "SIGTERM") {
       // Already gone.
     }
   }
-  if (webDetached) Bun.spawnSync(["bun", "run", "dev:web", "stop"], { cwd: root, stdout: "ignore", stderr: "ignore" });
+  if (webDetached)
+    Bun.spawnSync(["bun", "run", "dev:web", "stop"], {
+      cwd: root,
+      stdout: "ignore",
+      stderr: "ignore",
+    });
 }
 
 let requested = false;
@@ -84,7 +92,9 @@ const exits = procs.map(async ({ service, proc }) => {
   if (service.name === "web" && code === 0 && !stopping) {
     // Not a death: the web server moved to the background and is still serving.
     webDetached = true;
-    console.log(`${tag(service)} running detached (Astro background mode); it stops together with the API.`);
+    console.log(
+      `${tag(service)} running detached (Astro background mode); it stops together with the API.`,
+    );
     return new Promise<never>(() => {});
   }
   return { service, code };

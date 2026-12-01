@@ -22,17 +22,17 @@ priority: high
 
 ## 1. Project Context (complete per project)
 
-| Field | Value |
-|-------|-------|
-| Project name | |
-| Deploy target | (VPS 167.114.2.210 / static host / other) |
-| App type | (static SPA / single container / full-stack multi-container) |
-| Deploy method | (GH Actions self-hosted / manual script / systemd) |
-| Server dirs | (e.g. `/var/www/<domain>/`, `/srv/<project>/`) |
-| Nginx config | (`/etc/nginx/sites-available/<domain>`) |
-| SSL method | (certbot HTTP / DNS-01 Cloudflare) |
-| Health endpoint | (e.g. `https://<domain>/health`) |
-| Rollback path | (git tag / previous image / backup) |
+| Field           | Value                                                        |
+| --------------- | ------------------------------------------------------------ |
+| Project name    |                                                              |
+| Deploy target   | (VPS 167.114.2.210 / static host / other)                    |
+| App type        | (static SPA / single container / full-stack multi-container) |
+| Deploy method   | (GH Actions self-hosted / manual script / systemd)           |
+| Server dirs     | (e.g. `/var/www/<domain>/`, `/srv/<project>/`)               |
+| Nginx config    | (`/etc/nginx/sites-available/<domain>`)                      |
+| SSL method      | (certbot HTTP / DNS-01 Cloudflare)                           |
+| Health endpoint | (e.g. `https://<domain>/health`)                             |
+| Rollback path   | (git tag / previous image / backup)                          |
 
 ## 2. Non-negotiables
 
@@ -152,12 +152,12 @@ is not a fix.
 
 ### Step 6 — Rollback plan (know it before you need it)
 
-| Failure | Rollback |
-|---------|----------|
+| Failure            | Rollback                                                   |
+| ------------------ | ---------------------------------------------------------- |
 | Static site broken | Re-sync previous `dist/` (keep the last good build around) |
-| Container broken | `podman run` the previous image tag; keep last 2 tags |
-| systemd service | `git revert` + restart, or checkout previous tag |
-| DB migration broke | Restore from backup (see §5), or roll forward with fix |
+| Container broken   | `podman run` the previous image tag; keep last 2 tags      |
+| systemd service    | `git revert` + restart, or checkout previous tag           |
+| DB migration broke | Restore from backup (see §5), or roll forward with fix     |
 
 Never roll forward with a fix without the regression test.
 

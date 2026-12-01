@@ -72,7 +72,11 @@ async function liveSearch(claim: SourceClaim): Promise<SourceCandidate | null> {
     if (!json) return null;
 
     const parsed = JSON.parse(json) as {
-      exists?: unknown; author?: unknown; work?: unknown; date?: unknown; url?: unknown;
+      exists?: unknown;
+      author?: unknown;
+      work?: unknown;
+      date?: unknown;
+      url?: unknown;
     };
     if (parsed.exists !== true) return null;
 

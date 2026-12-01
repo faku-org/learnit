@@ -35,7 +35,11 @@ describe("DashboardContent", () => {
         HttpResponse.json({ currentStreak: 4, longestStreak: 9, lastSessionDate: "2026-08-03" }),
       ),
       http.get("http://localhost/api/path/current", () =>
-        HttpResponse.json({ subject: "German", objective: "Talk to locals", modules: [{ name: "Basics", description: "Start", order: 0 }] }),
+        HttpResponse.json({
+          subject: "German",
+          objective: "Talk to locals",
+          modules: [{ name: "Basics", description: "Start", order: 0 }],
+        }),
       ),
       http.get("http://localhost/api/stats/overview", () => HttpResponse.json(overview)),
     );
@@ -53,7 +57,9 @@ describe("DashboardContent", () => {
         HttpResponse.json({ currentStreak: 0, longestStreak: 0, lastSessionDate: null }),
       ),
       http.get("http://localhost/api/path/current", () => HttpResponse.json(null)),
-      http.get("http://localhost/api/stats/overview", () => HttpResponse.json({ ...overview, totalAnswered: 0, recommendations: [] })),
+      http.get("http://localhost/api/stats/overview", () =>
+        HttpResponse.json({ ...overview, totalAnswered: 0, recommendations: [] }),
+      ),
     );
     render(<DashboardContent />);
 
@@ -70,7 +76,9 @@ describe("DashboardContent", () => {
       http.get("http://localhost/api/path/current", () =>
         HttpResponse.json({ subject: "German", objective: "Talk to locals", modules: [] }),
       ),
-      http.get("http://localhost/api/stats/overview", () => HttpResponse.json({ ...overview, totalAnswered: 0, recommendations: [] })),
+      http.get("http://localhost/api/stats/overview", () =>
+        HttpResponse.json({ ...overview, totalAnswered: 0, recommendations: [] }),
+      ),
     );
     render(<DashboardContent />);
     expect(await screen.findByRole("link", { name: /Continue/ })).toBeInTheDocument();

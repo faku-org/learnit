@@ -44,16 +44,17 @@ export type ExerciseType =
  * blocks are attached to a topic by the media route, after a provider has
  * verified the file and its license (see sources/media.ts).
  */
-export type BlockKind = "text" | "latex" | "plot" | "diagram" | "source" | "code" | "table" | "media";
+export type BlockKind =
+  | "text"
+  | "latex"
+  | "plot"
+  | "diagram"
+  | "source"
+  | "code"
+  | "table"
+  | "media";
 
-export type GradingMode =
-  | "exact"
-  | "numeric"
-  | "set"
-  | "order"
-  | "choice"
-  | "rubric"
-  | "symbolic";
+export type GradingMode = "exact" | "numeric" | "set" | "order" | "choice" | "rubric" | "symbolic";
 
 /** Level a path starts at, as measured by calibration. */
 export type CalibrationLevel = "complete_beginner" | "some_basics" | "elementary" | "intermediate";
@@ -177,8 +178,14 @@ explicitly to translate FROM English into the target language.`,
   },
 
   // Classical languages read primary texts rather than order coffee.
-  latin: { sourceProviders: ["perseus", "wikisource"], features: { speak: false, vocabulary: true, tts: false } },
-  ancient_greek: { sourceProviders: ["perseus", "wikisource"], features: { speak: false, vocabulary: true, tts: false } },
+  latin: {
+    sourceProviders: ["perseus", "wikisource"],
+    features: { speak: false, vocabulary: true, tts: false },
+  },
+  ancient_greek: {
+    sourceProviders: ["perseus", "wikisource"],
+    features: { speak: false, vocabulary: true, tts: false },
+  },
 
   // ── formal science ──────────────────────────────────────────────────────────
   formal_science: {
@@ -205,22 +212,47 @@ explicitly to translate FROM English into the target language.`,
     sourceProviders: ["arxiv"],
   },
   mathematics: {
-    exerciseTypes: ["numeric", "symbolic", "derivation_order", "plot_reading", "multiple_choice", "short_answer"],
+    exerciseTypes: [
+      "numeric",
+      "symbolic",
+      "derivation_order",
+      "plot_reading",
+      "multiple_choice",
+      "short_answer",
+    ],
     blocks: ["text", "latex", "plot", "diagram", "table"],
     defaultGrading: "symbolic",
   },
-  statistics: { defaultGrading: "numeric", exerciseTypes: ["numeric", "plot_reading", "short_answer", "multiple_choice"] },
+  statistics: {
+    defaultGrading: "numeric",
+    exerciseTypes: ["numeric", "plot_reading", "short_answer", "multiple_choice"],
+  },
   probability: { defaultGrading: "numeric" },
   geometry: { blocks: ["text", "latex", "diagram", "plot", "table"] },
   logic: {
-    exerciseTypes: ["derivation_order", "argument_reconstruction", "multiple_choice", "short_answer", "symbolic"],
-    rules: ["Notation must be introduced before it is used. Do not assume a specific textbook's conventions."],
+    exerciseTypes: [
+      "derivation_order",
+      "argument_reconstruction",
+      "multiple_choice",
+      "short_answer",
+      "symbolic",
+    ],
+    rules: [
+      "Notation must be introduced before it is used. Do not assume a specific textbook's conventions.",
+    ],
   },
 
   // ── natural science ─────────────────────────────────────────────────────────
   natural_science: {
     promptFamily: "quantitative",
-    exerciseTypes: ["numeric", "multiple_choice", "short_answer", "unit_conversion", "cloze", "ordering"],
+    exerciseTypes: [
+      "numeric",
+      "multiple_choice",
+      "short_answer",
+      "unit_conversion",
+      "cloze",
+      "ordering",
+    ],
     blocks: ["text", "latex", "diagram", "plot", "table"],
     defaultGrading: "numeric",
     persona:
@@ -235,15 +267,38 @@ explicitly to translate FROM English into the target language.`,
     sourceProviders: ["crossref", "openalex", "arxiv"],
   },
   physics: {
-    exerciseTypes: ["numeric", "symbolic", "derivation_order", "plot_reading", "multiple_choice", "short_answer"],
-    rules: ["Draw the free-body or field configuration as a diagram block whenever forces or fields are involved."],
+    exerciseTypes: [
+      "numeric",
+      "symbolic",
+      "derivation_order",
+      "plot_reading",
+      "multiple_choice",
+      "short_answer",
+    ],
+    rules: [
+      "Draw the free-body or field configuration as a diagram block whenever forces or fields are involved.",
+    ],
   },
   chemistry: {
-    exerciseTypes: ["numeric", "unit_conversion", "multiple_choice", "short_answer", "ordering", "matching"],
+    exerciseTypes: [
+      "numeric",
+      "unit_conversion",
+      "multiple_choice",
+      "short_answer",
+      "ordering",
+      "matching",
+    ],
     rules: ["Balance every equation shown, and state phase labels where they matter."],
   },
   biology: {
-    exerciseTypes: ["multiple_choice", "short_answer", "matching", "ordering", "cloze", "compare_contrast"],
+    exerciseTypes: [
+      "multiple_choice",
+      "short_answer",
+      "matching",
+      "ordering",
+      "cloze",
+      "compare_contrast",
+    ],
     defaultGrading: "rubric",
     blocks: ["text", "diagram", "table"],
   },
@@ -251,7 +306,14 @@ explicitly to translate FROM English into the target language.`,
   // ── social science ──────────────────────────────────────────────────────────
   social_science: {
     promptFamily: "general",
-    exerciseTypes: ["multiple_choice", "short_answer", "compare_contrast", "matching", "cloze", "plot_reading"],
+    exerciseTypes: [
+      "multiple_choice",
+      "short_answer",
+      "compare_contrast",
+      "matching",
+      "cloze",
+      "plot_reading",
+    ],
     blocks: ["text", "table", "plot", "source"],
     defaultGrading: "rubric",
     persona:
@@ -265,19 +327,37 @@ explicitly to translate FROM English into the target language.`,
     sourceProviders: ["crossref", "openalex"],
   },
   economics: {
-    exerciseTypes: ["numeric", "plot_reading", "short_answer", "multiple_choice", "compare_contrast", "symbolic"],
+    exerciseTypes: [
+      "numeric",
+      "plot_reading",
+      "short_answer",
+      "multiple_choice",
+      "compare_contrast",
+      "symbolic",
+    ],
     blocks: ["text", "latex", "plot", "table"],
     defaultGrading: "numeric",
-    rules: ["Curve-shifting questions must specify which curve moves, in which direction, and why."],
+    rules: [
+      "Curve-shifting questions must specify which curve moves, in which direction, and why.",
+    ],
   },
   law: {
-    exerciseTypes: ["source_analysis", "argument_reconstruction", "compare_contrast", "short_answer", "multiple_choice"],
+    exerciseTypes: [
+      "source_analysis",
+      "argument_reconstruction",
+      "compare_contrast",
+      "short_answer",
+      "multiple_choice",
+    ],
     blocks: ["text", "source", "table"],
     defaultGrading: "rubric",
     rules: ["Cite the statute, article, or decision a question turns on. Never invent a citation."],
     sourceProviders: ["wikisource", "xai_search"],
   },
-  psychology: { defaultGrading: "rubric", exerciseTypes: ["multiple_choice", "short_answer", "compare_contrast", "matching"] },
+  psychology: {
+    defaultGrading: "rubric",
+    exerciseTypes: ["multiple_choice", "short_answer", "compare_contrast", "matching"],
+  },
 
   // ── humanities ──────────────────────────────────────────────────────────────
   humanities: {
@@ -305,19 +385,43 @@ explicitly to translate FROM English into the target language.`,
     sourceProviders: ["wikisource", "gutenberg", "xai_search"],
   },
   history: {
-    exerciseTypes: ["source_analysis", "chronology", "compare_contrast", "multiple_choice", "short_answer"],
+    exerciseTypes: [
+      "source_analysis",
+      "chronology",
+      "compare_contrast",
+      "multiple_choice",
+      "short_answer",
+    ],
     rules: ["Anchor every question in a specific time and place rather than a general period."],
   },
   ancient_history: { sourceProviders: ["perseus", "wikisource", "xai_search"] },
   classics: {
     sourceProviders: ["perseus", "wikisource", "gutenberg"],
-    rules: ["Quote from the original Greek or Latin with a facing translation whenever the passage is short enough."],
+    rules: [
+      "Quote from the original Greek or Latin with a facing translation whenever the passage is short enough.",
+    ],
   },
   philosophy: {
-    exerciseTypes: ["argument_reconstruction", "source_analysis", "compare_contrast", "short_answer", "multiple_choice"],
-    rules: ["An argument-reconstruction exercise must separate premises from conclusion explicitly."],
+    exerciseTypes: [
+      "argument_reconstruction",
+      "source_analysis",
+      "compare_contrast",
+      "short_answer",
+      "multiple_choice",
+    ],
+    rules: [
+      "An argument-reconstruction exercise must separate premises from conclusion explicitly.",
+    ],
   },
-  literature: { exerciseTypes: ["source_analysis", "compare_contrast", "short_answer", "multiple_choice", "cloze"] },
+  literature: {
+    exerciseTypes: [
+      "source_analysis",
+      "compare_contrast",
+      "short_answer",
+      "multiple_choice",
+      "cloze",
+    ],
+  },
   music_theory: {
     promptFamily: "general",
     exerciseTypes: ["multiple_choice", "short_answer", "ordering", "matching", "cloze"],
@@ -328,7 +432,14 @@ explicitly to translate FROM English into the target language.`,
   // ── computing ───────────────────────────────────────────────────────────────
   computing: {
     promptFamily: "code",
-    exerciseTypes: ["code_output", "code_fix", "multiple_choice", "short_answer", "complexity", "ordering"],
+    exerciseTypes: [
+      "code_output",
+      "code_fix",
+      "multiple_choice",
+      "short_answer",
+      "complexity",
+      "ordering",
+    ],
     blocks: ["text", "code", "table", "diagram"],
     defaultGrading: "exact",
     persona:
@@ -343,11 +454,20 @@ explicitly to translate FROM English into the target language.`,
     sourceProviders: ["arxiv"],
   },
   ai_ml: {
-    exerciseTypes: ["numeric", "symbolic", "short_answer", "multiple_choice", "code_output", "plot_reading"],
+    exerciseTypes: [
+      "numeric",
+      "symbolic",
+      "short_answer",
+      "multiple_choice",
+      "code_output",
+      "plot_reading",
+    ],
     blocks: ["text", "latex", "code", "plot", "table"],
     defaultGrading: "numeric",
   },
-  algorithms: { exerciseTypes: ["complexity", "code_output", "ordering", "short_answer", "multiple_choice"] },
+  algorithms: {
+    exerciseTypes: ["complexity", "code_output", "ordering", "short_answer", "multiple_choice"],
+  },
   cryptography: { blocks: ["text", "latex", "code", "table"], defaultGrading: "numeric" },
 
   // ── practical ───────────────────────────────────────────────────────────────
@@ -366,7 +486,10 @@ explicitly to translate FROM English into the target language.`,
     blocks: ["text", "table", "plot"],
     defaultGrading: "numeric",
   },
-  chess: { exerciseTypes: ["multiple_choice", "ordering", "short_answer"], blocks: ["text", "diagram"] },
+  chess: {
+    exerciseTypes: ["multiple_choice", "ordering", "short_answer"],
+    blocks: ["text", "diagram"],
+  },
 
   general: {},
 };

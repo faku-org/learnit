@@ -54,7 +54,10 @@ type GenerationParams = {
 
 /** What the feed needs from the outside world; replaced in tests so no model is called. */
 export type FeedDeps = {
-  generateExercise: (ctx: SubjectContext, params: GenerationParams) => Promise<Record<string, unknown>>;
+  generateExercise: (
+    ctx: SubjectContext,
+    params: GenerationParams,
+  ) => Promise<Record<string, unknown>>;
 };
 
 // ── Generated content, rebuilt before it is stored ────────────────────────────
@@ -105,15 +108,18 @@ export async function verifySources(
   ctx: SubjectContext,
   type: string,
 ): Promise<{ blocks: unknown[]; lostItsSource: boolean }> {
-  const outcome = await resolveSourceBlocks(db, exercise.blocks, ctx.spec, ctx.nativeLanguage)
-    .catch(() => null);
+  const outcome = await resolveSourceBlocks(
+    db,
+    exercise.blocks,
+    ctx.spec,
+    ctx.nativeLanguage,
+  ).catch(() => null);
   if (!outcome) {
     return { blocks: Array.isArray(exercise.blocks) ? exercise.blocks : [], lostItsSource: false };
   }
   return {
     blocks: outcome.blocks,
-    lostItsSource:
-      SOURCE_DEPENDENT.has(type) && outcome.proposed > 0 && outcome.verified === 0,
+    lostItsSource: SOURCE_DEPENDENT.has(type) && outcome.proposed > 0 && outcome.verified === 0,
   };
 }
 
@@ -270,7 +276,8 @@ async function seenState(db: Db, userId: string, topicKey: string): Promise<Seen
 const typesOf = (recent: Record<string, unknown>[]): string[] =>
   recent.map((c) => c.exerciseType as string).filter(Boolean);
 
-const unseenFilter = (seenIds: ObjectId[]) => (seenIds.length > 0 ? { _id: { $nin: seenIds } } : {});
+const unseenFilter = (seenIds: ObjectId[]) =>
+  seenIds.length > 0 ? { _id: { $nin: seenIds } } : {};
 
 const withId = (doc: Record<string, unknown>) => ({ ...doc, _id: String(doc._id) });
 
@@ -427,7 +434,9 @@ export async function nextExercise(
     throw failed.error;
   }
 
-  const claimed = await withLock(`${input.userId}:${topic.topicKey}`, () => claim(db, input, topic));
+  const claimed = await withLock(`${input.userId}:${topic.topicKey}`, () =>
+    claim(db, input, topic),
+  );
 
   if (claimed) {
     // Top the bank up behind the student: the next exercises are being written while this one is solved.

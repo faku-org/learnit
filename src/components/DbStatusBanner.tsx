@@ -47,7 +47,11 @@ export function DbStatusBanner() {
       <button
         type="button"
         className="underline underline-offset-2"
-        onClick={() => void isApiReady().then((ok) => ok && setDown(false))}
+        onClick={() =>
+          void isApiReady()
+            .then((ok) => ok && setDown(false))
+            .catch(() => {})
+        }
       >
         {t("status.retry")}
       </button>

@@ -122,10 +122,7 @@ function SettingsInner() {
       animate="show"
       className="px-6 py-8 max-w-3xl mx-auto w-full"
     >
-      <motion.h1
-        variants={itemVariants}
-        className="font-display text-3xl text-foreground mb-2"
-      >
+      <motion.h1 variants={itemVariants} className="font-display text-3xl text-foreground mb-2">
         {t("settings.title")}
       </motion.h1>
       <motion.p variants={itemVariants} className="text-muted-foreground mb-8">
@@ -232,9 +229,7 @@ function SettingsInner() {
                   onClick={() => handleSelectPath(path._id)}
                   className={[
                     "cursor-pointer transition-all group",
-                    isActive
-                      ? "border-primary ring-1 ring-primary"
-                      : "hover:border-primary/40",
+                    isActive ? "border-primary ring-1 ring-primary" : "hover:border-primary/40",
                   ].join(" ")}
                 >
                   <CardContent className="flex items-start justify-between py-4 gap-3">
@@ -245,17 +240,11 @@ function SettingsInner() {
                           isActive ? "border-primary bg-primary" : "border-border",
                         ].join(" ")}
                       >
-                        {isActive && (
-                          <Check size={11} className="text-primary-foreground" />
-                        )}
+                        {isActive && <Check size={11} className="text-primary-foreground" />}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-foreground font-medium capitalize">
-                          {path.language}
-                        </p>
-                        <p className="text-sm text-muted-foreground truncate">
-                          {path.objective}
-                        </p>
+                        <p className="text-foreground font-medium capitalize">{path.language}</p>
+                        <p className="text-sm text-muted-foreground truncate">{path.objective}</p>
                         <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
                           <span>{t("settings.modules", { count: path.modules?.length ?? 0 })}</span>
                           {path.timeframe && <span>{path.timeframe}</span>}

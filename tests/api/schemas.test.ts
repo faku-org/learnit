@@ -13,7 +13,13 @@ import {
 
 describe("subjectOf", () => {
   test("prefers a taxonomy lineage when present", () => {
-    expect(subjectOf({ subject: "Economics", taxonomy: ["social_science", "economics"], taxonomyLeaf: "economics" })).toEqual({
+    expect(
+      subjectOf({
+        subject: "Economics",
+        taxonomy: ["social_science", "economics"],
+        taxonomyLeaf: "economics",
+      }),
+    ).toEqual({
       subject: "Economics",
       taxonomy: ["social_science", "economics"],
       taxonomyLeaf: "economics",

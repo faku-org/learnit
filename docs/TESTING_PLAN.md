@@ -16,18 +16,18 @@ priority: high
 
 ## 1. Project context (measured)
 
-| Field | Value |
-|-------|-------|
-| Project name | learnit |
-| App type | full-stack (Astro SPA frontend + Elysia API) |
-| Frontend | Astro 7 + React 19 + Tailwind v4 + react-i18next |
-| Backend | Elysia (`api/src/index.ts`, 2,224 lines, 45+ routes) |
-| Test runner | `bun:test` via `bun test` (kept — do NOT add Vitest) |
-| Existing tests? | partial — 73 pass, 10 live-skips across 5 files |
-| Test command | `bun test` (verify: root `package.json`) |
-| Typecheck | `bun run typecheck` (`bunx tsc --noEmit`, excludes `api/`) |
-| Lint | `bun run lint` (`bunx oxlint src`) |
-| Coverage | `bun test --coverage` (Bun built-in, works today) |
+| Field           | Value                                                      |
+| --------------- | ---------------------------------------------------------- |
+| Project name    | learnit                                                    |
+| App type        | full-stack (Astro SPA frontend + Elysia API)               |
+| Frontend        | Astro 7 + React 19 + Tailwind v4 + react-i18next           |
+| Backend         | Elysia (`api/src/index.ts`, 2,224 lines, 45+ routes)       |
+| Test runner     | `bun:test` via `bun test` (kept — do NOT add Vitest)       |
+| Existing tests? | partial — 73 pass, 10 live-skips across 5 files            |
+| Test command    | `bun test` (verify: root `package.json`)                   |
+| Typecheck       | `bun run typecheck` (`bunx tsc --noEmit`, excludes `api/`) |
+| Lint            | `bun run lint` (`bunx oxlint src`)                         |
+| Coverage        | `bun test --coverage` (Bun built-in, works today)          |
 
 ### Baseline — commands run and recorded 2026-08-03
 
@@ -98,6 +98,7 @@ imports `app` and calls `.listen()`. Verified the API boots and serves
 
 Contract tests in `api/src/app.test.ts` (19 tests) drive `app.handle()` with an
 in-memory Mongo shim (`tests/api/memdb.ts`) and real signed JWTs:
+
 - Auth: 401 on missing/garbage tokens, `GET /api/auth/me` returns the user
 - `GET /api/health`
 - Goals CRUD incl. 400 validation and 404 on absent (but valid) ids
@@ -116,17 +117,17 @@ preload, `tests/setup.ts` (happy-dom), `tests/handlers.ts` (MSW).
 
 ### Current coverage snapshot (relevant gaps)
 
-| File | Stmts | Notes |
-|------|-------|-------|
-| `src/lib/api.ts` | 0% | 503-line API client, entirely untested |
-| `src/lib/auth.ts` | 0% | localStorage session helpers |
-| `src/lib/domains.ts` | 20% | `breadcrumbOf`, `taxonomyOf`, `subjectNameOf` untested |
-| `src/components/CalibrationFlow.tsx` | 16% | integration behavior untested |
-| `api/src/grading.ts` | 69% | remaining upgrade/escalation branches |
-| `api/src/classify.ts`, `taxonomy.ts`, `schemas.ts`, `prompt-router.ts`, `semantic.ts`, `llm.ts` | not loaded | no tests at all |
-| `api/src/sources/*` | 0–62% | `gutenberg` 0%, `wikisource` 14%, `academic` 8% |
-| `src/components/blocks/*` | 0–100% | `Diagram`, `SourceExcerpt` partial; coverage fine |
-| All page components (`LearnPage`, `ExercisesPage`, ...) | not loaded | untested |
+| File                                                                                            | Stmts      | Notes                                                  |
+| ----------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------ |
+| `src/lib/api.ts`                                                                                | 0%         | 503-line API client, entirely untested                 |
+| `src/lib/auth.ts`                                                                               | 0%         | localStorage session helpers                           |
+| `src/lib/domains.ts`                                                                            | 20%        | `breadcrumbOf`, `taxonomyOf`, `subjectNameOf` untested |
+| `src/components/CalibrationFlow.tsx`                                                            | 16%        | integration behavior untested                          |
+| `api/src/grading.ts`                                                                            | 69%        | remaining upgrade/escalation branches                  |
+| `api/src/classify.ts`, `taxonomy.ts`, `schemas.ts`, `prompt-router.ts`, `semantic.ts`, `llm.ts` | not loaded | no tests at all                                        |
+| `api/src/sources/*`                                                                             | 0–62%      | `gutenberg` 0%, `wikisource` 14%, `academic` 8%        |
+| `src/components/blocks/*`                                                                       | 0–100%     | `Diagram`, `SourceExcerpt` partial; coverage fine      |
+| All page components (`LearnPage`, `ExercisesPage`, ...)                                         | not loaded | untested                                               |
 
 ## 2. Stack decisions
 
@@ -173,6 +174,7 @@ All test files live under `tests/`, mirroring the source tree (`tests/lib/`,
 edge cases, errors, boundaries.
 
 **Frontend (`src/lib/`):**
+
 - `src/lib/api.ts` (`api.test.ts`) — top priority. Use MSW at the HTTP layer
   (Phase 2 infra) or a bare fetch mock if not yet installed. Cover:
   - `request` success and typed parsing; `requestForm` multipart shape
@@ -200,6 +202,7 @@ edge cases, errors, boundaries.
   `api/src/domains.ts`).
 
 **Backend (`api/src/`):**
+
 - `expr.ts` (`expr.test.ts`) — parser precedence, unary minus, functions and
   their arity, unknown tokens → null, `evalExpr` division by zero and
   domain errors, `freeVariables`, `compileExpr` of garbage → null. Current
@@ -292,13 +295,13 @@ Config: `bunx playwright test` against `astro dev --background` + the API.
 
 ## 4. Sequencing and ownership
 
-| Step | Effort | Depends on |
-|------|--------|------------|
-| Fix baseline (`bun install`), add test setup file | S | DONE |
-| Phase 1 unit tests (lib + api pure logic) | L | DONE |
-| Phase 2 component integration | L | DONE |
-| Phase 3 API app refactor + contract tests | M | DONE |
-| Phase 4 E2E | M | running app, `astro dev --background` |
+| Step                                              | Effort | Depends on                            |
+| ------------------------------------------------- | ------ | ------------------------------------- |
+| Fix baseline (`bun install`), add test setup file | S      | DONE                                  |
+| Phase 1 unit tests (lib + api pure logic)         | L      | DONE                                  |
+| Phase 2 component integration                     | L      | DONE                                  |
+| Phase 3 API app refactor + contract tests         | M      | DONE                                  |
+| Phase 4 E2E                                       | M      | running app, `astro dev --background` |
 
 Write tests alongside features from here on (template rule: a feature is not
 done until its tests exist and pass).

@@ -104,11 +104,7 @@ const FAST_MS = 10_000;
 
 type Outcome = "correct" | "wrong" | "gave_up";
 
-function awardAnswerPoints(
-  outcome: Outcome,
-  durationMs: number,
-  alreadyMastered: boolean,
-): number {
+function awardAnswerPoints(outcome: Outcome, durationMs: number, alreadyMastered: boolean): number {
   if (outcome !== "correct") return 0;
   if (alreadyMastered) return POINTS.correctRepeat;
   return POINTS.correct + (durationMs > 0 && durationMs < FAST_MS ? POINTS.fastBonus : 0);
@@ -176,9 +172,7 @@ async function generateModuleTopics(
     },
     previousModules: path.modules.slice(0, idx).map((m) => m.name),
     nextModule: path.modules[idx + 1]?.name ?? null,
-    coveredTopics: path.modules
-      .slice(0, idx)
-      .flatMap((m) => (m.topics ?? []).map((t) => t.name)),
+    coveredTopics: path.modules.slice(0, idx).flatMap((m) => (m.topics ?? []).map((t) => t.name)),
     performance,
   });
   const { topics } = await generateJSON<{ topics: PathTopic[] }>(system, user, {
@@ -222,7 +216,11 @@ type CalibrationBlueprint = Record<CalibrationProbeLevel, string[]>;
 const BLUEPRINT_FALLBACK: CalibrationBlueprint = {
   beginner: ["Core vocabulary of the field", "What the field studies", "Basic definitions"],
   elementary: ["Foundational principles", "Standard notation and terms", "Simple applications"],
-  intermediate: ["Working methods of the field", "Relating two core ideas", "Typical problem solving"],
+  intermediate: [
+    "Working methods of the field",
+    "Relating two core ideas",
+    "Typical problem solving",
+  ],
   advanced: ["Edge cases and exceptions", "Competing frameworks", "Synthesis across subfields"],
 };
 
@@ -270,7 +268,10 @@ async function probeTopicsFor(
   const pool = levels[probeLevel] ?? BLUEPRINT_FALLBACK[probeLevel];
   const used = new Set(usedTopics);
   const available = pool.filter((t) => !used.has(t));
-  return sampleN(available.length >= CALIBRATION_STAGE_SIZE ? available : pool, CALIBRATION_STAGE_SIZE);
+  return sampleN(
+    available.length >= CALIBRATION_STAGE_SIZE ? available : pool,
+    CALIBRATION_STAGE_SIZE,
+  );
 }
 
 /** Fisher-Yates on a copy, so variety never depends on the model. */
@@ -311,9 +312,7 @@ async function openTopicSession(
     moduleIndex: ref.moduleIndex,
     topicIndex: ref.topicIndex,
   };
-  const existing = await db
-    .collection("topic_sessions")
-    .findOne({ ...filter, completedAt: null });
+  const existing = await db.collection("topic_sessions").findOne({ ...filter, completedAt: null });
   if (existing) return existing as unknown as StoredTopicSession;
 
   const completedPasses = await db
@@ -453,7 +452,10 @@ export const app = new Elysia()
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
     const mine = forUser(await getDB(), user.userId);
-    if (!ObjectId.isValid(id)) { set.status = 404; return { error: "Not found" }; }
+    if (!ObjectId.isValid(id)) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     const parsed = GoalSchema.partial().safeParse(body);
     if (!parsed.success) {
       set.status = 400;
@@ -464,7 +466,10 @@ export const app = new Elysia()
     await mine.of("goals").updateOne(filter, { $set: update });
     // Scoped read: a goal that is not the caller's is a 404, never someone else's document.
     const updated = await mine.of("goals").findOne(filter);
-    if (!updated) { set.status = 404; return { error: "Not found" }; }
+    if (!updated) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     return { ...updated, _id: updated._id.toString() };
   })
 
@@ -472,9 +477,15 @@ export const app = new Elysia()
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
     const mine = forUser(await getDB(), user.userId);
-    if (!ObjectId.isValid(id)) { set.status = 404; return { error: "Not found" }; }
+    if (!ObjectId.isValid(id)) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     const result = await mine.of("goals").deleteOne({ _id: new ObjectId(id) });
-    if (result.deletedCount === 0) { set.status = 404; return { error: "Not found" }; }
+    if (result.deletedCount === 0) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     return { success: true };
   })
 
@@ -517,10 +528,8 @@ export const app = new Elysia()
       await streaks.insertOne(initial);
       return initial;
     }
-    if (streak.lastSessionDate === today)
-      return { ...streak, _id: streak._id.toString() };
-    const newStreak =
-      streak.lastSessionDate === yesterday ? streak.currentStreak + 1 : 1;
+    if (streak.lastSessionDate === today) return { ...streak, _id: streak._id.toString() };
+    const newStreak = streak.lastSessionDate === yesterday ? streak.currentStreak + 1 : 1;
     const updated = {
       currentStreak: newStreak,
       longestStreak: Math.max(streak.longestStreak, newStreak),
@@ -554,7 +563,9 @@ export const app = new Elysia()
       return { error: parsed.error.issues };
     }
     const entry = { ...parsed.data, userId: user.userId, createdAt: new Date().toISOString() };
-    const result = await forUser(await getDB(), user.userId).of("vocabulary").insertOne(entry);
+    const result = await forUser(await getDB(), user.userId)
+      .of("vocabulary")
+      .insertOne(entry);
     return { _id: result.insertedId.toString(), ...entry };
   })
 
@@ -566,7 +577,10 @@ export const app = new Elysia()
       set.status = 400;
       return { error: "word and language are required" };
     }
-    if (!ObjectId.isValid(id)) { set.status = 404; return { error: "Not found" }; }
+    if (!ObjectId.isValid(id)) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     try {
       const enrichment = await generateJSON<{
         type: string;
@@ -591,11 +605,17 @@ export const app = new Elysia()
   .delete("/api/vocabulary/:id", async ({ params: { id }, headers, set }: any) => {
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
-    if (!ObjectId.isValid(id)) { set.status = 404; return { error: "Not found" }; }
+    if (!ObjectId.isValid(id)) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     const result = await forUser(await getDB(), user.userId)
       .of("vocabulary")
       .deleteOne({ _id: new ObjectId(id) });
-    if (result.deletedCount === 0) { set.status = 404; return { error: "Not found" }; }
+    if (result.deletedCount === 0) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     return { success: true };
   })
 
@@ -747,7 +767,9 @@ export const app = new Elysia()
       // calibration result. Failure here is non-fatal: it can be hydrated later.
       try {
         normalized[0].topics = await generateModuleTopics(ctx, draft, 1, null);
-      } catch { /* left unhydrated */ }
+      } catch {
+        /* left unhydrated */
+      }
 
       const doc = {
         userId: user.userId,
@@ -840,7 +862,9 @@ export const app = new Elysia()
         .collection("paths")
         .findOne({ _id: new ObjectId(params.id), userId: user.userId });
       path = found as unknown as (StoredPath & { _id: ObjectId }) | null;
-    } catch { /* invalid id */ }
+    } catch {
+      /* invalid id */
+    }
     if (!path) {
       set.status = 404;
       return { error: "Path not found" };
@@ -888,7 +912,9 @@ export const app = new Elysia()
         path = await db
           .collection("paths")
           .findOne({ _id: new ObjectId(prefs.activePathId as string), userId: user.userId });
-      } catch { /* invalid id */ }
+      } catch {
+        /* invalid id */
+      }
     }
     if (!path) {
       path = await db
@@ -927,7 +953,10 @@ export const app = new Elysia()
     const result = await db
       .collection("paths")
       .deleteOne({ _id: new ObjectId(id), userId: user.userId });
-    if (result.deletedCount === 0) { set.status = 404; return { error: "Not found" }; }
+    if (result.deletedCount === 0) {
+      set.status = 404;
+      return { error: "Not found" };
+    }
     const prefs = await db.collection("preferences").findOne({ userId: user.userId });
     if (prefs?.activePathId === id) {
       await db
@@ -964,7 +993,8 @@ export const app = new Elysia()
     const update: Record<string, unknown> = {};
     if (activePathId !== undefined) update.activePathId = activePathId;
     if (nativeLanguage !== undefined) update.nativeLanguage = nativeLanguage;
-    if (difficultyBias !== undefined) update.difficultyBias = Math.max(-1, Math.min(1, difficultyBias));
+    if (difficultyBias !== undefined)
+      update.difficultyBias = Math.max(-1, Math.min(1, difficultyBias));
     if (Object.keys(update).length === 0) {
       set.status = 400;
       return { error: "No valid fields provided" };
@@ -989,8 +1019,14 @@ export const app = new Elysia()
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
     const {
-      topic, language, subject, taxonomyLeaf, type, q,
-      limit = "20", skip = "0",
+      topic,
+      language,
+      subject,
+      taxonomyLeaf,
+      type,
+      q,
+      limit = "20",
+      skip = "0",
     } = query as Record<string, string>;
     const filter: Record<string, unknown> = {};
     // Both the subject filter and the free-text search are disjunctions, so they
@@ -1017,8 +1053,13 @@ export const app = new Elysia()
     else if (clauses.length > 1) filter.$and = clauses;
     const db = await getDB();
     const [exercises, total] = await Promise.all([
-      db.collection("exercises").find(filter).sort({ createdAt: -1 })
-        .skip(Number(skip)).limit(Number(limit)).toArray(),
+      db
+        .collection("exercises")
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip(Number(skip))
+        .limit(Number(limit))
+        .toArray(),
       db.collection("exercises").countDocuments(filter),
     ]);
     return { exercises: exercises.map((e) => ({ ...e, _id: e._id.toString() })), total };
@@ -1029,8 +1070,13 @@ export const app = new Elysia()
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
     const {
-      subject: subjectInput, language, taxonomyLeaf, bankKey: bankKeyInput,
-      level = "beginner", topic, type = "multiple_choice",
+      subject: subjectInput,
+      language,
+      taxonomyLeaf,
+      bankKey: bankKeyInput,
+      level = "beginner",
+      topic,
+      type = "multiple_choice",
       nativeLanguage = "english",
     } = body;
     const subject = subjectInput ?? language;
@@ -1051,7 +1097,9 @@ export const app = new Elysia()
 
       if (!ctx.spec.exerciseTypes.includes(type as ExerciseType)) {
         set.status = 400;
-        return { error: `Invalid type for this subject. Use: ${ctx.spec.exerciseTypes.join(", ")}` };
+        return {
+          error: `Invalid type for this subject. Use: ${ctx.spec.exerciseTypes.join(", ")}`,
+        };
       }
 
       const { system, user: prompt } = exercisePrompt(ctx, {
@@ -1074,7 +1122,8 @@ export const app = new Elysia()
         language: isLanguagePath(classification.taxonomy) ? subject : null,
         taxonomy: classification.taxonomy,
         taxonomyLeaf: leaf,
-        level, topic,
+        level,
+        topic,
         bankKey: bank,
         topicKey: topicKeyOf(bank, topic, level),
         tags: [topic.toLowerCase(), type, leaf, level],
@@ -1096,8 +1145,13 @@ export const app = new Elysia()
     if (!user) return { error: "Unauthorized" };
 
     const {
-      subject: subjectInput, language, taxonomyLeaf, bankKey,
-      topic, level = "beginner", nativeLanguage = "english",
+      subject: subjectInput,
+      language,
+      taxonomyLeaf,
+      bankKey,
+      topic,
+      level = "beginner",
+      nativeLanguage = "english",
     } = query as Record<string, string>;
     const subject = subjectInput ?? language;
 
@@ -1109,7 +1163,13 @@ export const app = new Elysia()
     const db = await getDB();
     try {
       const result = await nextExercise(db, {
-        userId: user.userId, subject, taxonomyLeaf, bankKey, topic, level, nativeLanguage,
+        userId: user.userId,
+        subject,
+        taxonomyLeaf,
+        bankKey,
+        topic,
+        level,
+        nativeLanguage,
       });
       // 202: nothing to serve yet, generation is running; the client asks again after `retryAfterMs`.
       if (result.status === "generating") {
@@ -1130,15 +1190,30 @@ export const app = new Elysia()
     if (!user) return { error: "Unauthorized" };
 
     const {
-      exerciseId, correct, quality,
+      exerciseId,
+      correct,
+      quality,
       // Optional stats context. Absent for callers that only want the SM-2 update.
-      pathId = null, moduleIndex, topicIndex, topicName, moduleName,
-      exerciseType, durationMs = 0, gaveUp = false,
+      pathId = null,
+      moduleIndex,
+      topicIndex,
+      topicName,
+      moduleName,
+      exerciseType,
+      durationMs = 0,
+      gaveUp = false,
       // MindVault memory fields. All optional: an older client omits them and
       // the attempt still records, just with less context.
-      confidence = null, conceptIds = [], gradingMode = "exact", score,
-      semanticOverride = false, gradedVia = "exact",
-      examId = null, sessionPosition = 0, afterGiveUp = false, inExam = false,
+      confidence = null,
+      conceptIds = [],
+      gradingMode = "exact",
+      score,
+      semanticOverride = false,
+      gradedVia = "exact",
+      examId = null,
+      sessionPosition = 0,
+      afterGiveUp = false,
+      inExam = false,
     } = body as {
       exerciseId: string;
       correct: boolean;
@@ -1176,7 +1251,11 @@ export const app = new Elysia()
         : correct
           ? confidence === null
             ? 5
-            : confidence >= 4 ? 5 : confidence === 3 ? 4 : 3
+            : confidence >= 4
+              ? 5
+              : confidence === 3
+                ? 4
+                : 3
           : 1;
     const db = await getDB();
     const now = new Date().toISOString();
@@ -1190,16 +1269,13 @@ export const app = new Elysia()
 
     if (existing) {
       const updated = sm2Update(existing as unknown as SRSCard, q);
-      await db.collection("user_exercises").updateOne(
-        { userId: user.userId, exerciseId },
-        { $set: { ...updated, updatedAt: now } },
-      );
+      await db
+        .collection("user_exercises")
+        .updateOne({ userId: user.userId, exerciseId }, { $set: { ...updated, updatedAt: now } });
       card = { ...updated, updatedAt: now };
     } else {
       // Card wasn't created yet (edge case for old exercises/generate flow)
-      const exercise = await db
-        .collection("exercises")
-        .findOne({ _id: new ObjectId(exerciseId) });
+      const exercise = await db.collection("exercises").findOne({ _id: new ObjectId(exerciseId) });
       const baseCard: SRSCard = {
         userId: user.userId,
         exerciseId,
@@ -1236,7 +1312,11 @@ export const app = new Elysia()
     const points = awardAnswerPoints(outcome, durationMs, alreadyMastered);
 
     const session = await openTopicSession(db, user.userId, {
-      pathId, moduleIndex, topicIndex, topicName, moduleName,
+      pathId,
+      moduleIndex,
+      topicIndex,
+      topicName,
+      moduleName,
     });
 
     const attempt: Attempt = {
@@ -1307,8 +1387,12 @@ export const app = new Elysia()
     if (!user) return { error: "Unauthorized" };
 
     const {
-      question = "", expected = "", actual = "",
-      taxonomy = [], gradingMode = "exact", nativeLanguage = "english",
+      question = "",
+      expected = "",
+      actual = "",
+      taxonomy = [],
+      gradingMode = "exact",
+      nativeLanguage = "english",
     } = body as {
       question?: string;
       expected?: string;
@@ -1325,9 +1409,12 @@ export const app = new Elysia()
 
     const db = await getDB();
     return gradeSemantically(db, {
-      question, expected, actual,
+      question,
+      expected,
+      actual,
       taxonomy: Array.isArray(taxonomy) ? taxonomy : [],
-      gradingMode, nativeLanguage,
+      gradingMode,
+      nativeLanguage,
     });
   })
 
@@ -1489,9 +1576,7 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
   .post("/api/progress", async ({ body, headers, set }: any) => {
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
-    const {
-      pathId, currentModuleIndex, currentTopicIndex, completedTopics, topicStats,
-    } = body as {
+    const { pathId, currentModuleIndex, currentTopicIndex, completedTopics, topicStats } = body as {
       pathId?: string | null;
       currentModuleIndex?: number;
       currentTopicIndex?: number;
@@ -1522,7 +1607,11 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
 
-    const { pathId = null, moduleIndex, topicIndex } = body as {
+    const {
+      pathId = null,
+      moduleIndex,
+      topicIndex,
+    } = body as {
       pathId?: string | null;
       moduleIndex?: number;
       topicIndex?: number;
@@ -1552,10 +1641,9 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
       )) as unknown as TopicSession | null;
 
     const points = open.points + POINTS.topicComplete;
-    await db.collection("topic_sessions").updateOne(
-      { _id: open._id },
-      { $set: { completedAt: new Date().toISOString(), points } },
-    );
+    await db
+      .collection("topic_sessions")
+      .updateOne({ _id: open._id }, { $set: { completedAt: new Date().toISOString(), points } });
 
     const accuracy = accuracyOf(open);
     const previousAccuracy = previous ? accuracyOf(previous) : null;
@@ -1572,9 +1660,7 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
       points,
       mostCommonErrorType: topErrorType(open.errorsByType ?? {}),
       improvement:
-        previousAccuracy === null
-          ? null
-          : { previousAccuracy, delta: accuracy - previousAccuracy },
+        previousAccuracy === null ? null : { previousAccuracy, delta: accuracy - previousAccuracy },
     };
   })
 
@@ -1668,18 +1754,22 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
       .find(scope)
       .toArray()) as unknown as TopicSession[];
 
-    const moduleBonuses = await db
-      .collection("module_completions")
-      .find(scope)
-      .toArray();
+    const moduleBonuses = await db.collection("module_completions").find(scope).toArray();
 
     const totalAnswered = sessions.reduce((n, s) => n + s.total, 0);
 
     if (totalAnswered === 0) {
       return {
-        totalPoints: 0, totalAnswered: 0, accuracy: 0, totalTimeMs: 0,
-        topicsCompleted: 0, mostCommonErrorType: null,
-        hardestTopics: [], mostGaveUp: [], mostRepeated: [], biggestImprovements: [],
+        totalPoints: 0,
+        totalAnswered: 0,
+        accuracy: 0,
+        totalTimeMs: 0,
+        topicsCompleted: 0,
+        mostCommonErrorType: null,
+        hardestTopics: [],
+        mostGaveUp: [],
+        mostRepeated: [],
+        biggestImprovements: [],
         recommendations: [
           { kind: "get_started", message: "Answer a few exercises to start seeing your stats." },
         ],
@@ -1708,7 +1798,10 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
         topicName: s.topicName,
         moduleIndex: s.moduleIndex,
         topicIndex: s.topicIndex,
-        total: 0, correct: 0, gaveUp: 0, passes: 0,
+        total: 0,
+        correct: 0,
+        gaveUp: 0,
+        passes: 0,
         completed: [],
       };
       agg.topicName = s.topicName || agg.topicName;
@@ -1840,11 +1933,21 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
       return { error: "text is required" };
     }
     const VOICES: Record<string, string> = {
-      de: "de-DE-KatjaNeural", ja: "ja-JP-NanamiNeural", es: "es-ES-ElviraNeural",
-      fr: "fr-FR-DeniseNeural", pt: "pt-BR-FranciscaNeural", it: "it-IT-ElsaNeural",
-      zh: "zh-CN-XiaoxiaoNeural", ko: "ko-KR-SunHiNeural", ru: "ru-RU-SvetlanaNeural",
-      ar: "ar-SA-ZariyahNeural", nl: "nl-NL-ColetteNeural", sv: "sv-SE-SofieNeural",
-      pl: "pl-PL-ZofiaNeural", tr: "tr-TR-EmelNeural", hi: "hi-IN-SwaraNeural",
+      de: "de-DE-KatjaNeural",
+      ja: "ja-JP-NanamiNeural",
+      es: "es-ES-ElviraNeural",
+      fr: "fr-FR-DeniseNeural",
+      pt: "pt-BR-FranciscaNeural",
+      it: "it-IT-ElsaNeural",
+      zh: "zh-CN-XiaoxiaoNeural",
+      ko: "ko-KR-SunHiNeural",
+      ru: "ru-RU-SvetlanaNeural",
+      ar: "ar-SA-ZariyahNeural",
+      nl: "nl-NL-ColetteNeural",
+      sv: "sv-SE-SofieNeural",
+      pl: "pl-PL-ZofiaNeural",
+      tr: "tr-TR-EmelNeural",
+      hi: "hi-IN-SwaraNeural",
       en: "en-US-AriaNeural",
     };
     const base = lang.split("-")[0];
@@ -1918,7 +2021,12 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
   .post("/api/speak/scenario", async ({ body, headers, set }: any) => {
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
-    const { language, level = "beginner", topic = "everyday conversation", nativeLanguage = "english" } = body;
+    const {
+      language,
+      level = "beginner",
+      topic = "everyday conversation",
+      nativeLanguage = "english",
+    } = body;
     if (!language) {
       set.status = 400;
       return { error: "language is required" };
@@ -1944,9 +2052,17 @@ Return JSON with all explanations and feedback written in ${nativeLanguage}:
     const user = await requireUser(headers, set);
     if (!user) return { error: "Unauthorized" };
     const {
-      language, situation, prompt, transcript, nativeLanguage = "english",
+      language,
+      situation,
+      prompt,
+      transcript,
+      nativeLanguage = "english",
     } = body as {
-      language?: string; situation?: string; prompt?: string; transcript?: string; nativeLanguage?: string;
+      language?: string;
+      situation?: string;
+      prompt?: string;
+      transcript?: string;
+      nativeLanguage?: string;
     };
     if (!language || !situation || !prompt || !transcript) {
       set.status = 400;

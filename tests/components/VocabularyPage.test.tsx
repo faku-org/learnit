@@ -37,7 +37,9 @@ const entries = [
 function seedLoad() {
   server.use(
     http.get("http://localhost/api/vocabulary", () => HttpResponse.json(entries)),
-    http.get("http://localhost/api/path/current", () => HttpResponse.json({ _id: "p1", language: "German" })),
+    http.get("http://localhost/api/path/current", () =>
+      HttpResponse.json({ _id: "p1", language: "German" }),
+    ),
     http.get("http://localhost/api/preferences", () =>
       HttpResponse.json({ activePathId: "p1", nativeLanguage: "english", difficultyBias: 0 }),
     ),
@@ -54,7 +56,9 @@ describe("VocabularyPage", () => {
       ),
     );
     render(<VocabularyPage />);
-    expect(await screen.findByText("No words saved yet. Add your first one above.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No words saved yet. Add your first one above."),
+    ).toBeInTheDocument();
   });
 
   test("lists words and filters by search", async () => {
@@ -66,17 +70,33 @@ describe("VocabularyPage", () => {
 
     await user.type(screen.getByPlaceholderText("Search vocabulary..."), "Haus");
     expect(screen.getByText("Haus")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText("laufen")).not.toBeInTheDocument(), { timeout: 15000 });
+    await waitFor(() => expect(screen.queryByText("laufen")).not.toBeInTheDocument(), {
+      timeout: 15000,
+    });
   });
 
   test("adds a word and persists it to the list", async () => {
     seedLoad();
     server.use(
       http.post("http://localhost/api/vocabulary", () =>
-        HttpResponse.json({ _id: "v3", word: "Apfel", meaning: "apple", language: "German", createdAt: "2026-08-01" }, { status: 201 }),
+        HttpResponse.json(
+          {
+            _id: "v3",
+            word: "Apfel",
+            meaning: "apple",
+            language: "German",
+            createdAt: "2026-08-01",
+          },
+          { status: 201 },
+        ),
       ),
       http.post("http://localhost/api/vocabulary/:id/enrich", () =>
-        HttpResponse.json({ type: "noun", conjugations: [], example: "der Apfel", exampleTranslation: "the apple" }),
+        HttpResponse.json({
+          type: "noun",
+          conjugations: [],
+          example: "der Apfel",
+          exampleTranslation: "the apple",
+        }),
       ),
     );
     const user = userEvent.setup();
@@ -102,7 +122,9 @@ describe("VocabularyPage", () => {
 
     const card = screen.getByText("Haus").closest(".group")!;
     await user.click(within(card as HTMLElement).getByTitle("Delete"));
-    await waitFor(() => expect(screen.queryByText("Haus")).not.toBeInTheDocument(), { timeout: 15000 });
+    await waitFor(() => expect(screen.queryByText("Haus")).not.toBeInTheDocument(), {
+      timeout: 15000,
+    });
     expect(screen.getByText("laufen")).toBeInTheDocument();
   });
 
@@ -110,7 +132,12 @@ describe("VocabularyPage", () => {
     seedLoad();
     server.use(
       http.post("http://localhost/api/vocabulary/:id/enrich", () =>
-        HttpResponse.json({ type: "verb", conjugations: [], example: "ich laufe", exampleTranslation: "I run" }),
+        HttpResponse.json({
+          type: "verb",
+          conjugations: [],
+          example: "ich laufe",
+          exampleTranslation: "I run",
+        }),
       ),
     );
     const user = userEvent.setup();

@@ -209,7 +209,10 @@ export function MathInput({
             {matches.map((cmd, i) => (
               <button
                 key={cmd.id}
-                onMouseDown={(e) => { e.preventDefault(); acceptMatch(cmd); }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  acceptMatch(cmd);
+                }}
                 onMouseEnter={() => setHighlighted(i)}
                 className={[
                   "w-full text-left px-3 py-1.5 flex items-center gap-3 text-sm transition-colors",

@@ -36,9 +36,7 @@ export function Latex({
   }, [value, display]);
 
   if (html === null) {
-    return (
-      <code className={`text-sm text-muted-foreground ${className}`}>{value}</code>
-    );
+    return <code className={`text-sm text-muted-foreground ${className}`}>{value}</code>;
   }
 
   const Tag = display ? "div" : "span";

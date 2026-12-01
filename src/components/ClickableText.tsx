@@ -12,17 +12,28 @@ export type WordMeaning = {
 };
 
 const LANG_CODES: Record<string, string> = {
-  japanese: "ja", german: "de", spanish: "es", french: "fr",
-  portuguese: "pt", italian: "it", chinese: "zh", mandarin: "zh",
-  korean: "ko", russian: "ru", arabic: "ar", dutch: "nl",
-  swedish: "sv", polish: "pl", turkish: "tr", hindi: "hi",
+  japanese: "ja",
+  german: "de",
+  spanish: "es",
+  french: "fr",
+  portuguese: "pt",
+  italian: "it",
+  chinese: "zh",
+  mandarin: "zh",
+  korean: "ko",
+  russian: "ru",
+  arabic: "ar",
+  dutch: "nl",
+  swedish: "sv",
+  polish: "pl",
+  turkish: "tr",
+  hindi: "hi",
   english: "en",
 };
 
 export function toLangCode(lang: string): string {
   return LANG_CODES[lang.toLowerCase()] ?? lang.toLowerCase().slice(0, 2);
 }
-
 
 // ── TTS audio cache ───────────────────────────────────────────────────────────
 
@@ -58,19 +69,35 @@ export function speakText(text: string, langCode: string): HTMLAudioElement {
 // ── Translation localStorage cache ────────────────────────────────────────────
 
 function getCachedWordTranslation(word: string, lang: string): string | null {
-  try { return localStorage.getItem(`learnit:tr:word:${lang}:${word}`); } catch { return null; }
+  try {
+    return localStorage.getItem(`learnit:tr:word:${lang}:${word}`);
+  } catch {
+    return null;
+  }
 }
 
 function setCachedWordTranslation(word: string, lang: string, value: string) {
-  try { localStorage.setItem(`learnit:tr:word:${lang}:${word}`, value); } catch { /* quota */ }
+  try {
+    localStorage.setItem(`learnit:tr:word:${lang}:${word}`, value);
+  } catch {
+    /* quota */
+  }
 }
 
 export function getCachedPhraseTranslation(phrase: string, lang: string): string | null {
-  try { return localStorage.getItem(`learnit:tr:phrase:${lang}:${phrase}`); } catch { return null; }
+  try {
+    return localStorage.getItem(`learnit:tr:phrase:${lang}:${phrase}`);
+  } catch {
+    return null;
+  }
 }
 
 export function setCachedPhraseTranslation(phrase: string, lang: string, value: string) {
-  try { localStorage.setItem(`learnit:tr:phrase:${lang}:${phrase}`, value); } catch { /* quota */ }
+  try {
+    localStorage.setItem(`learnit:tr:phrase:${lang}:${phrase}`, value);
+  } catch {
+    /* quota */
+  }
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -96,7 +123,13 @@ type Props = {
   className?: string;
 };
 
-export function ClickableText({ text, language, nativeLanguage = "english", wordMeanings = [], className }: Props) {
+export function ClickableText({
+  text,
+  language,
+  nativeLanguage = "english",
+  wordMeanings = [],
+  className,
+}: Props) {
   const { t } = useTranslation();
   const [popup, setPopup] = useState<Popup | null>(null);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -114,8 +147,8 @@ export function ClickableText({ text, language, nativeLanguage = "english", word
       const w = m.word.trim();
       if (w) preloadSpeech(w, langCode);
     }
-  // wordMeanings identity changes per render but content is stable per exercise — text is the real key
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // wordMeanings identity changes per render but content is stable per exercise — text is the real key
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, langCode]);
 
   const handleClick = useCallback(
@@ -152,7 +185,9 @@ export function ClickableText({ text, language, nativeLanguage = "english", word
     try {
       const result = await translateText({ text: word, targetLanguage: nativeLanguage });
       setCachedWordTranslation(word, nativeLanguage, result.translation);
-      setPopup((p) => (p ? { ...p, translating: false, fetchedTranslation: result.translation } : null));
+      setPopup((p) =>
+        p ? { ...p, translating: false, fetchedTranslation: result.translation } : null,
+      );
     } catch {
       setPopup((p) => (p ? { ...p, translating: false } : null));
     }
@@ -194,11 +229,12 @@ export function ClickableText({ text, language, nativeLanguage = "english", word
               <span className="text-sm font-semibold text-foreground break-all leading-tight">
                 {popup.word}
               </span>
-              {popup.meaning && popup.meaning.infinitive.toLowerCase() !== popup.word.toLowerCase() && (
-                <span className="text-[11px] text-muted-foreground ml-1.5 italic">
-                  ({popup.meaning.infinitive})
-                </span>
-              )}
+              {popup.meaning &&
+                popup.meaning.infinitive.toLowerCase() !== popup.word.toLowerCase() && (
+                  <span className="text-[11px] text-muted-foreground ml-1.5 italic">
+                    ({popup.meaning.infinitive})
+                  </span>
+                )}
             </div>
             <button
               onClick={() => speakText(popup.word, langCode)}
@@ -210,14 +246,18 @@ export function ClickableText({ text, language, nativeLanguage = "english", word
           </div>
 
           {popup.meaning ? (
-            <p className="text-xs text-foreground/80 mt-1.5 leading-snug">{popup.meaning.meaning}</p>
+            <p className="text-xs text-foreground/80 mt-1.5 leading-snug">
+              {popup.meaning.meaning}
+            </p>
           ) : popup.translating ? (
             <div className="flex items-center gap-1.5 mt-1.5">
               <Loader2 size={11} className="animate-spin text-muted-foreground" />
               <span className="text-xs text-muted-foreground">{t("common.translating")}</span>
             </div>
           ) : popup.fetchedTranslation != null ? (
-            <p className="text-xs text-foreground/80 mt-1.5 leading-snug">{popup.fetchedTranslation}</p>
+            <p className="text-xs text-foreground/80 mt-1.5 leading-snug">
+              {popup.fetchedTranslation}
+            </p>
           ) : (
             <button
               onClick={handleTranslate}

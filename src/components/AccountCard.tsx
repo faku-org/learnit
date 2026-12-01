@@ -17,7 +17,8 @@ import {
 import { clearSession, getUser, setSession } from "@/lib/auth";
 import "@/lib/i18n";
 
-const errorMessage = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
+const errorMessage = (err: unknown, fallback: string) =>
+  err instanceof Error && err.message ? err.message : fallback;
 
 export function AccountCard() {
   const { t } = useTranslation();
@@ -94,7 +95,9 @@ export function AccountCard() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-foreground">{t("account.signedInAs", { handle: user.handle })}</p>
+          <p className="text-sm text-foreground">
+            {t("account.signedInAs", { handle: user.handle })}
+          </p>
           <Button size="sm" variant="outline" onClick={signOut} disabled={busy}>
             {t("account.signOut")}
           </Button>
@@ -121,7 +124,9 @@ export function AccountCard() {
             {secret && (
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">{t("account.secretLabel")}</p>
-                <code className="block break-all rounded-md bg-secondary px-3 py-2 text-xs">{secret.secret}</code>
+                <code className="block break-all rounded-md bg-secondary px-3 py-2 text-xs">
+                  {secret.secret}
+                </code>
                 <div className="flex gap-2">
                   <Input
                     aria-label={t("account.confirmCode")}
@@ -148,7 +153,12 @@ export function AccountCard() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-                <Button size="sm" variant="outline" onClick={turnOffTwoFactor} disabled={busy || !password}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={turnOffTwoFactor}
+                  disabled={busy || !password}
+                >
                   {t("account.disableTwoFactor")}
                 </Button>
               </div>

@@ -26,13 +26,24 @@ export type NormalizeStrength = "strict" | "loose" | "language";
 
 export type GradingSpec =
   | { mode: "exact"; answer: string; accept?: string[]; normalize?: NormalizeStrength }
-  | { mode: "numeric"; value: number; tolerance?: number; relative?: boolean; unit?: string; sigFigs?: number }
+  | {
+      mode: "numeric";
+      value: number;
+      tolerance?: number;
+      relative?: boolean;
+      unit?: string;
+      sigFigs?: number;
+    }
   | { mode: "choice"; correctIndex: number }
   | { mode: "set"; pairs: { left: string; right: string }[] }
   | { mode: "order"; items: string[] }
   | { mode: "symbolic"; latex: string; variables: string[] }
-  | { mode: "rubric"; criteria: { id: string; description: string; weight: number }[];
-      modelAnswer: string; passScore: number };
+  | {
+      mode: "rubric";
+      criteria: { id: string; description: string; weight: number }[];
+      modelAnswer: string;
+      passScore: number;
+    };
 
 /** What the student actually produced, in the shape the input component holds it. */
 export type StudentAnswer =
@@ -79,19 +90,53 @@ export type GradeResult = {
  */
 const LEADING_ARTICLES = new Set([
   // english
-  "a", "an", "the",
+  "a",
+  "an",
+  "the",
   // german
-  "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+  "der",
+  "die",
+  "das",
+  "den",
+  "dem",
+  "des",
+  "ein",
+  "eine",
+  "einen",
+  "einem",
+  "einer",
+  "eines",
   // spanish
-  "el", "la", "los", "las", "un", "una", "unos", "unas",
+  "el",
+  "la",
+  "los",
+  "las",
+  "un",
+  "una",
+  "unos",
+  "unas",
   // french
-  "le", "les", "des", "du", "de",
+  "le",
+  "les",
+  "des",
+  "du",
+  "de",
   // italian
-  "il", "lo", "i", "gli", "uno",
+  "il",
+  "lo",
+  "i",
+  "gli",
+  "uno",
   // portuguese
-  "o", "os", "as", "um", "uma",
+  "o",
+  "os",
+  "as",
+  "um",
+  "uma",
   // dutch
-  "de", "het", "een",
+  "de",
+  "het",
+  "een",
 ]);
 
 /** Case, punctuation, and whitespace only. The floor every comparison stands on. */
@@ -113,8 +158,12 @@ export function normalizeLoose(text: string): string {
 export function foldOrthography(text: string): string {
   return text
     .replace(/ß/g, "ss")
-    .replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u")
-    .replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u")
+    .replace(/ä/g, "a")
+    .replace(/ö/g, "o")
+    .replace(/ü/g, "u")
+    .replace(/ae/g, "a")
+    .replace(/oe/g, "o")
+    .replace(/ue/g, "u")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 }
@@ -222,7 +271,9 @@ export function latexToExpr(latex: string): string {
     .replace(/\\div/g, "/")
     .replace(/\\pi/g, "pi")
     .replace(/\\(sin|cos|tan|arcsin|arccos|arctan|exp|ln|log|sqrt|abs)/g, "$1")
-    .replace(/arcsin/g, "asin").replace(/arccos/g, "acos").replace(/arctan/g, "atan");
+    .replace(/arcsin/g, "asin")
+    .replace(/arccos/g, "acos")
+    .replace(/arctan/g, "atan");
 
   s = expandFractions(s);
   s = expandRoots(s);
@@ -277,8 +328,19 @@ function readGroup(s: string, from: number): { body: string; end: number } | nul
 }
 
 const FUNCTION_NAMES = new Set([
-  "sin", "cos", "tan", "asin", "acos", "atan",
-  "exp", "ln", "log", "sqrt", "abs", "floor", "ceil",
+  "sin",
+  "cos",
+  "tan",
+  "asin",
+  "acos",
+  "atan",
+  "exp",
+  "ln",
+  "log",
+  "sqrt",
+  "abs",
+  "floor",
+  "ceil",
 ]);
 
 /**
@@ -316,7 +378,13 @@ export function symbolicallyEqual(aSrc: string, bSrc: string, variables: string[
   const b = parseExpr(latexToExpr(bSrc));
   if (!a || !b) return null;
 
-  const names = [...new Set([...variables.map((v) => v.toLowerCase()), ...freeVariables(a), ...freeVariables(b)])];
+  const names = [
+    ...new Set([
+      ...variables.map((v) => v.toLowerCase()),
+      ...freeVariables(a),
+      ...freeVariables(b),
+    ]),
+  ];
   if (names.length === 0) {
     const left = evalExpr(a, {});
     const right = evalExpr(b, {});
@@ -349,11 +417,21 @@ function closeEnough(a: number, b: number): boolean {
 // ── The ladder ────────────────────────────────────────────────────────────────
 
 const miss = (mode: GradingMode, expected: string, needsSemantic: boolean): GradeResult => ({
-  correct: false, score: 0, mode, via: needsSemantic ? "unresolved" : "structural", needsSemantic, expected,
+  correct: false,
+  score: 0,
+  mode,
+  via: needsSemantic ? "unresolved" : "structural",
+  needsSemantic,
+  expected,
 });
 
 const hit = (mode: GradingMode, via: GradingVia, expected: string): GradeResult => ({
-  correct: true, score: 1, mode, via, needsSemantic: false, expected,
+  correct: true,
+  score: 1,
+  mode,
+  via,
+  needsSemantic: false,
+  expected,
 });
 
 /**
@@ -386,7 +464,11 @@ export function gradeDeterministic(spec: GradingSpec, answer: StudentAnswer): Gr
       const score = matched / spec.pairs.length;
       return {
         correct: matched === spec.pairs.length,
-        score, mode: "set", via: "structural", needsSemantic: false, expected,
+        score,
+        mode: "set",
+        via: "structural",
+        needsSemantic: false,
+        expected,
       };
     }
 
@@ -398,12 +480,16 @@ export function gradeDeterministic(spec: GradingSpec, answer: StudentAnswer): Gr
         answer.items.every((item, i) => normalizeLoose(item) === normalizeLoose(spec.items[i]));
       if (exact) return hit("order", "structural", expected);
       const inPlace = answer.items.filter(
-        (item, i) => i < spec.items.length && normalizeLoose(item) === normalizeLoose(spec.items[i]),
+        (item, i) =>
+          i < spec.items.length && normalizeLoose(item) === normalizeLoose(spec.items[i]),
       ).length;
       return {
         correct: false,
         score: spec.items.length === 0 ? 0 : inPlace / spec.items.length,
-        mode: "order", via: "structural", needsSemantic: false, expected,
+        mode: "order",
+        via: "structural",
+        needsSemantic: false,
+        expected,
       };
     }
 
@@ -462,8 +548,10 @@ export function gradeDeterministic(spec: GradingSpec, answer: StudentAnswer): Gr
         const givenFolded = foldOrthography(givenLoose);
         for (const candidate of candidates) {
           const candidateLoose = normalizeLoose(candidate);
-          if (foldOrthography(candidateLoose) === givenFolded) return hit("exact", "normalized", expected);
-          if (articleEquivalent(givenLoose, candidateLoose)) return hit("exact", "normalized", expected);
+          if (foldOrthography(candidateLoose) === givenFolded)
+            return hit("exact", "normalized", expected);
+          if (articleEquivalent(givenLoose, candidateLoose))
+            return hit("exact", "normalized", expected);
           if (articleEquivalent(givenFolded, foldOrthography(candidateLoose))) {
             return hit("exact", "normalized", expected);
           }
@@ -499,7 +587,15 @@ type LegacyExercise = {
   options?: string[];
 };
 
-const MODES = new Set<GradingMode>(["exact", "numeric", "set", "order", "choice", "rubric", "symbolic"]);
+const MODES = new Set<GradingMode>([
+  "exact",
+  "numeric",
+  "set",
+  "order",
+  "choice",
+  "rubric",
+  "symbolic",
+]);
 
 /**
  * Re-read a `grading` object from an exercise document, coercing every field.
@@ -622,22 +718,30 @@ export function gradingSpecOf(exercise: LegacyExercise): GradingSpec {
 /** Which input component a spec needs, independent of the exercise's type name. */
 export function answerKindFor(mode: GradingMode): StudentAnswer["kind"] {
   switch (mode) {
-    case "choice": return "choice";
-    case "set": return "set";
-    case "order": return "order";
-    default: return "text";
+    case "choice":
+      return "choice";
+    case "set":
+      return "set";
+    case "order":
+      return "order";
+    default:
+      return "text";
   }
 }
 
 /** Flattens an answer for the attempt log and the semantic grader's prompt. */
 export function answerToText(answer: StudentAnswer, options?: string[]): string {
   switch (answer.kind) {
-    case "text": return answer.value;
+    case "text":
+      return answer.value;
     case "choice":
       if (answer.index === null) return "";
       return options?.[answer.index] ?? `#${answer.index + 1}`;
-    case "order": return answer.items.join(" ");
+    case "order":
+      return answer.items.join(" ");
     case "set":
-      return Object.entries(answer.selections).map(([l, r]) => `${l} → ${r}`).join(", ");
+      return Object.entries(answer.selections)
+        .map(([l, r]) => `${l} → ${r}`)
+        .join(", ");
   }
 }

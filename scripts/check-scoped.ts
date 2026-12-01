@@ -48,7 +48,9 @@ for await (const path of new Glob("api/src/**/*.ts").scan({ cwd: root })) {
     );
   } else if (count < allowed) {
     failed = true;
-    console.error(`${file}: down to ${count} raw .collection( call(s). Lower its allowance in scripts/check-scoped.ts from ${allowed} to ${count}.`);
+    console.error(
+      `${file}: down to ${count} raw .collection( call(s). Lower its allowance in scripts/check-scoped.ts from ${allowed} to ${count}.`,
+    );
   }
   if (file in LEGACY) seen.add(file);
 }
@@ -56,7 +58,9 @@ for await (const path of new Glob("api/src/**/*.ts").scan({ cwd: root })) {
 for (const file of Object.keys(LEGACY)) {
   if (!seen.has(file)) {
     failed = true;
-    console.error(`${file}: listed in LEGACY but not found. Remove it from scripts/check-scoped.ts.`);
+    console.error(
+      `${file}: listed in LEGACY but not found. Remove it from scripts/check-scoped.ts.`,
+    );
   }
 }
 

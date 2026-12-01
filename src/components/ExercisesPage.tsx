@@ -58,9 +58,11 @@ const itemVariants = {
 
 function formatDate(iso: string, locale: string): string {
   try {
-    return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" }).format(
-      new Date(iso),
-    );
+    return new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date(iso));
   } catch {
     return iso;
   }
@@ -126,7 +128,10 @@ function ExercisesInner() {
       {/* Filters */}
       <motion.div variants={itemVariants} className="flex flex-col gap-3 mb-6">
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             type="text"
             value={query}
@@ -181,9 +186,7 @@ function ExercisesInner() {
         <div className="text-center py-16">
           <BookOpen size={40} className="mx-auto text-muted-foreground mb-3" />
           <p className="text-muted-foreground text-sm">
-            {debouncedQuery || typeFilter
-              ? t("exercises.noMatches")
-              : t("exercises.noneYet")}
+            {debouncedQuery || typeFilter ? t("exercises.noMatches") : t("exercises.noneYet")}
           </p>
         </div>
       )}
@@ -193,8 +196,7 @@ function ExercisesInner() {
           {exercises.map((ex) => {
             const isExpanded = expandedId === ex._id;
             const preview = ex.question ?? ex.sentence ?? ex.sourceText ?? ex.instruction;
-            const truncated =
-              preview.length > 100 ? preview.slice(0, 100) + "..." : preview;
+            const truncated = preview.length > 100 ? preview.slice(0, 100) + "..." : preview;
 
             return (
               <motion.div key={ex._id} variants={itemVariants}>
@@ -220,7 +222,9 @@ function ExercisesInner() {
                           <span className="text-xs text-muted-foreground font-medium">
                             {ex.topic}
                           </span>
-                          <span className="text-xs text-muted-foreground">&middot; {ex.language}</span>
+                          <span className="text-xs text-muted-foreground">
+                            &middot; {ex.language}
+                          </span>
                         </div>
                         <p className="text-sm text-foreground leading-snug">
                           {isExpanded ? preview : truncated}
@@ -231,7 +235,9 @@ function ExercisesInner() {
                             <p className="text-xs text-muted-foreground">{ex.instruction}</p>
                             {ex.correctAnswer && (
                               <p className="text-xs">
-                                <span className="text-muted-foreground">{t("exercises.answerLabel")}</span>
+                                <span className="text-muted-foreground">
+                                  {t("exercises.answerLabel")}
+                                </span>
                                 <span className="text-accent">{ex.correctAnswer}</span>
                               </p>
                             )}

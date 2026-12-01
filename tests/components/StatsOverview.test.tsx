@@ -16,19 +16,33 @@ const populated: Overview = {
   hardestTopics: [{ topicName: "Limits", moduleIndex: 0, topicIndex: 1, accuracy: 0.4, total: 8 }],
   mostGaveUp: [{ topicName: "Derivatives", moduleIndex: 0, topicIndex: 2, gaveUp: 3 }],
   mostRepeated: [{ topicName: "Fractions", moduleIndex: 1, topicIndex: 0, passes: 5 }],
-  biggestImprovements: [{ topicName: "Integrals", moduleIndex: 2, topicIndex: 0, from: 0.3, to: 0.8, delta: 0.5 }],
-  recommendations: [{ kind: "revisit", topicName: "Limits", message: "Review limits before moving on." }],
+  biggestImprovements: [
+    { topicName: "Integrals", moduleIndex: 2, topicIndex: 0, from: 0.3, to: 0.8, delta: 0.5 },
+  ],
+  recommendations: [
+    { kind: "revisit", topicName: "Limits", message: "Review limits before moving on." },
+  ],
 };
 
 describe("StatsOverview", () => {
   test("shows the first recommendation when there is no data", () => {
-    render(<StatsOverview stats={{ ...populated, totalAnswered: 0, recommendations: [{ kind: "get_started", message: "Answer a few to begin." }] }} />);
+    render(
+      <StatsOverview
+        stats={{
+          ...populated,
+          totalAnswered: 0,
+          recommendations: [{ kind: "get_started", message: "Answer a few to begin." }],
+        }}
+      />,
+    );
     expect(screen.getByText("Answer a few to begin.")).toBeInTheDocument();
   });
 
   test("falls back to copy when there is no data and no recommendation", () => {
     render(<StatsOverview stats={{ ...populated, totalAnswered: 0, recommendations: [] }} />);
-    expect(screen.getByText("Answer a few exercises to start seeing your stats.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Answer a few exercises to start seeing your stats."),
+    ).toBeInTheDocument();
   });
 
   test("renders the tiles and per-topic sections", () => {
@@ -47,7 +61,17 @@ describe("StatsOverview", () => {
   });
 
   test("renders an empty note when there are no per-topic lists", () => {
-    render(<StatsOverview stats={{ ...populated, hardestTopics: [], mostGaveUp: [], mostRepeated: [], biggestImprovements: [] }} />);
+    render(
+      <StatsOverview
+        stats={{
+          ...populated,
+          hardestTopics: [],
+          mostGaveUp: [],
+          mostRepeated: [],
+          biggestImprovements: [],
+        }}
+      />,
+    );
     expect(screen.getByText(/Keep going/)).toBeInTheDocument();
   });
 });

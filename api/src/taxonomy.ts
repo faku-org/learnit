@@ -82,7 +82,10 @@ export async function seedTaxonomy(db: Db): Promise<void> {
 
 export async function allNodes(db: Db): Promise<Map<string, TaxonomyNode>> {
   if (cache) return cache;
-  const docs = (await db.collection("taxonomy_nodes").find({}).toArray()) as unknown as TaxonomyNode[];
+  const docs = (await db
+    .collection("taxonomy_nodes")
+    .find({})
+    .toArray()) as unknown as TaxonomyNode[];
   // A cold database that has not been seeded yet still resolves against the seed.
   cache = indexNodes(docs.length > 0 ? docs : SEED_NODES);
   return cache;
@@ -191,11 +194,9 @@ export async function ensureNode(
     pathCount: 0,
     createdAt: new Date().toISOString(),
   };
-  await db.collection("taxonomy_nodes").updateOne(
-    { id: node.id },
-    { $setOnInsert: node },
-    { upsert: true },
-  );
+  await db
+    .collection("taxonomy_nodes")
+    .updateOne({ id: node.id }, { $setOnInsert: node }, { upsert: true });
   invalidateCache();
   return node;
 }

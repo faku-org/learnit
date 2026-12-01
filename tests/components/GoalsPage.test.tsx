@@ -41,8 +41,7 @@ function seedLoad() {
   );
 }
 
-const cardOf = (text: string) =>
-  screen.getByText(text).closest(".rounded-xl") as HTMLElement;
+const cardOf = (text: string) => screen.getByText(text).closest(".rounded-xl") as HTMLElement;
 
 describe("GoalsPage", () => {
   test("lists existing paths with the active badge", async () => {
@@ -74,7 +73,11 @@ describe("GoalsPage", () => {
     server.use(
       http.post("http://localhost/api/preferences", async ({ request }) => {
         activeSet = (await request.json()) as unknown;
-        return HttpResponse.json({ activePathId: "p2", nativeLanguage: "english", difficultyBias: 0 });
+        return HttpResponse.json({
+          activePathId: "p2",
+          nativeLanguage: "english",
+          difficultyBias: 0,
+        });
       }),
     );
     const user = userEvent.setup();
@@ -105,12 +108,21 @@ describe("GoalsPage", () => {
     server.use(
       http.post("http://localhost/api/taxonomy/classify", () =>
         HttpResponse.json({
-          taxonomy: ["language", "german"], taxonomyLeaf: "german",
-          breadcrumb: "Language / German", confidence: 0.9, matchedOffline: true, createdNode: null,
+          taxonomy: ["language", "german"],
+          taxonomyLeaf: "german",
+          breadcrumb: "Language / German",
+          confidence: 0.9,
+          matchedOffline: true,
+          createdNode: null,
         }),
       ),
       http.post("http://localhost/api/taxonomy/scope", () =>
-        HttpResponse.json({ breadth: "workable", reason: "ok", questions: [], suggestedObjective: null }),
+        HttpResponse.json({
+          breadth: "workable",
+          reason: "ok",
+          questions: [],
+          suggestedObjective: null,
+        }),
       ),
     );
     const user = userEvent.setup();
@@ -118,8 +130,14 @@ describe("GoalsPage", () => {
     await screen.findByText("German");
 
     await user.click(screen.getByRole("button", { name: "Create new path" }));
-    await user.type(screen.getByPlaceholderText("Japanese, Macroeconomics, Quantum Mechanics, Roman History..."), "German");
-    await user.type(screen.getByPlaceholderText("e.g., Understand how central banks set interest rates"), "Speak fluently");
+    await user.type(
+      screen.getByPlaceholderText("Japanese, Macroeconomics, Quantum Mechanics, Roman History..."),
+      "German",
+    );
+    await user.type(
+      screen.getByPlaceholderText("e.g., Understand how central banks set interest rates"),
+      "Speak fluently",
+    );
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(await screen.findByText("Calibrating your German level")).toBeInTheDocument();

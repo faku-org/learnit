@@ -29,29 +29,29 @@ observation over time, that adapts the path and the exams. The design is in
 
 ### Built
 
-| Area | Where | Notes |
-|---|---|---|
-| Frontend | `src/` | Astro 7 with React 19 islands, Tailwind v4, i18n `en` / `es`. Talks only to `/api` on its own origin. |
-| API | `api/src/` | One Elysia process. `app.ts` still holds most routes (legacy). |
-| Data | MongoDB | Indexes ensured at start. |
-| LLM | `api/src/llm.ts`, `prompt-router.ts`, `prompts-general.ts` | DeepSeek through the OpenAI SDK. |
-| Accounts | `api/src/accounts/` | Handle + password (argon2id), optional TOTP with recovery codes, Google linked. Opaque session cookie, hashed in Mongo. Built on `@wefaber/accounts`. |
-| Per-user isolation | `api/src/db/scoped.ts` | `forUser(db, userId)` adds `userId` to every query. `scripts/check-scoped.ts` enforces it in `bun run check`. Migrated: `goals`, `streak`, `vocabulary`. |
-| Account deletion | ADR 0002 | Real deletion of every row the user owns. |
-| Taxonomy | `api/src/taxonomy.ts`, `domains.ts`, `migrate-taxonomy.ts` | `taxonomy_nodes` collection, read by the generators. This is Phase 1 of the MindVault plan, mostly in place. |
-| Content blocks, grading ladder, verified sources | commit `2c93007`, `api/src/sources/` | Perseus, Wikisource, Gutenberg, academic metadata, and a search fallback. Phase 2 and 3 of the plan, in part. |
-| Tests | `tests/` | Unit, component and API contract suites, `bun test`. |
+| Area                                             | Where                                                      | Notes                                                                                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend                                         | `src/`                                                     | Astro 7 with React 19 islands, Tailwind v4, i18n `en` / `es`. Talks only to `/api` on its own origin.                                                    |
+| API                                              | `api/src/`                                                 | One Elysia process. `app.ts` still holds most routes (legacy).                                                                                           |
+| Data                                             | MongoDB                                                    | Indexes ensured at start.                                                                                                                                |
+| LLM                                              | `api/src/llm.ts`, `prompt-router.ts`, `prompts-general.ts` | DeepSeek through the OpenAI SDK.                                                                                                                         |
+| Accounts                                         | `api/src/accounts/`                                        | Handle + password (argon2id), optional TOTP with recovery codes, Google linked. Opaque session cookie, hashed in Mongo. Built on `@wefaber/accounts`.    |
+| Per-user isolation                               | `api/src/db/scoped.ts`                                     | `forUser(db, userId)` adds `userId` to every query. `scripts/check-scoped.ts` enforces it in `bun run check`. Migrated: `goals`, `streak`, `vocabulary`. |
+| Account deletion                                 | ADR 0002                                                   | Real deletion of every row the user owns.                                                                                                                |
+| Taxonomy                                         | `api/src/taxonomy.ts`, `domains.ts`, `migrate-taxonomy.ts` | `taxonomy_nodes` collection, read by the generators. This is Phase 1 of the MindVault plan, mostly in place.                                             |
+| Content blocks, grading ladder, verified sources | commit `2c93007`, `api/src/sources/`                       | Perseus, Wikisource, Gutenberg, academic metadata, and a search fallback. Phase 2 and 3 of the plan, in part.                                            |
+| Tests                                            | `tests/`                                                   | Unit, component and API contract suites, `bun test`.                                                                                                     |
 
 ### Not built
 
 Checked against the code on 2026-10-13. A grep found none of these:
 
-| Planned item | Check |
-|---|---|
+| Planned item                                               | Check                                |
+| ---------------------------------------------------------- | ------------------------------------ |
 | Knowledge graph K(t): `knowledge_nodes`, `knowledge_edges` | No matching collection in `api/src`. |
-| Mastery snapshots, decay on observation | No `mastery_snapshots` in code. |
-| Calibration bank (IRT) | No `calibration_items` in code. |
-| GraphQL and subscriptions | No GraphQL dependency or schema. |
+| Mastery snapshots, decay on observation                    | No `mastery_snapshots` in code.      |
+| Calibration bank (IRT)                                     | No `calibration_items` in code.      |
+| GraphQL and subscriptions                                  | No GraphQL dependency or schema.     |
 
 | Section exam (Phase 4) | Checked 2026-11-26. Only the attempt record carries `examId` and `context.inExam` (`api/src/schemas.ts`, the attempt route in `app.ts`). No exam route, runner, report or UI. "Blueprint" in `app.ts` is the calibration probe blueprint, not an exam blueprint. |
 
@@ -80,16 +80,16 @@ Checked against the code on 2026-10-13. A grep found none of these:
 
 From `ARCHITECTURE-MINDVAULT.md` §15. Each phase ships on its own and leaves the app working.
 
-| Phase | Scope | Size | Status |
-|---|---|---|---|
-| 1 | Taxonomy spine: `taxonomy_nodes`, classifier, spec inheritance, scoping quiz | ~1100 lines | Mostly built |
-| 2 | Blocks, math input, grading ladder | ~1600 lines | Partly built |
-| 3 | Sources: providers, verification pipeline, shared cache | ~700 lines | Partly built |
-| 4 | Section exam: blueprint, runner, server-side grading, report, soft gate | ~1500 lines | Not started (attempt fields only) |
-| 5 | MindVault layer: knowledge nodes and edges, mastery snapshots, decay, learner profile, path transfer | ~1400 lines | Not started |
-| 6 | GraphQL and realtime: schema, DataLoader, subscriptions, REST deprecation | ~900 lines | Not started |
-| 7 | Calibration bank and cohorts: IRT, information-based selection, exposure control | ~800 lines | Not started |
-| 8 | Polish: i18n, spoken exam items for language paths, dashboard, confidence surfaces | n/a | Not started |
+| Phase | Scope                                                                                                | Size        | Status                            |
+| ----- | ---------------------------------------------------------------------------------------------------- | ----------- | --------------------------------- |
+| 1     | Taxonomy spine: `taxonomy_nodes`, classifier, spec inheritance, scoping quiz                         | ~1100 lines | Mostly built                      |
+| 2     | Blocks, math input, grading ladder                                                                   | ~1600 lines | Partly built                      |
+| 3     | Sources: providers, verification pipeline, shared cache                                              | ~700 lines  | Partly built                      |
+| 4     | Section exam: blueprint, runner, server-side grading, report, soft gate                              | ~1500 lines | Not started (attempt fields only) |
+| 5     | MindVault layer: knowledge nodes and edges, mastery snapshots, decay, learner profile, path transfer | ~1400 lines | Not started                       |
+| 6     | GraphQL and realtime: schema, DataLoader, subscriptions, REST deprecation                            | ~900 lines  | Not started                       |
+| 7     | Calibration bank and cohorts: IRT, information-based selection, exposure control                     | ~800 lines  | Not started                       |
+| 8     | Polish: i18n, spoken exam items for language paths, dashboard, confidence surfaces                   | n/a         | Not started                       |
 
 Dependencies, from the design: 1 gates everything. 2 gates 4. 5 wants 4 for its richest signal but
 can start after 1. 7 wants 5 for the clustering key. 6 and 3 are independent.

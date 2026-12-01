@@ -11,8 +11,14 @@ import {
 const NODES: Map<string, TaxonomyNode> = new Map([
   ["language", { id: "language", parentId: null, name: "Language", depth: 0, pathCount: 10 }],
   ["german", { id: "german", parentId: "language", name: "German", depth: 1, pathCount: 5 }],
-  ["social_science", { id: "social_science", parentId: null, name: "Social Science", depth: 0, pathCount: 3 }],
-  ["economics", { id: "economics", parentId: "social_science", name: "Economics", depth: 1, pathCount: 2 }],
+  [
+    "social_science",
+    { id: "social_science", parentId: null, name: "Social Science", depth: 0, pathCount: 3 },
+  ],
+  [
+    "economics",
+    { id: "economics", parentId: "social_science", name: "Economics", depth: 1, pathCount: 2 },
+  ],
 ]);
 
 describe("isLanguagePath", () => {

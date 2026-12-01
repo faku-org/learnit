@@ -24,16 +24,21 @@ function arcPath(cx: number, cy: number, r: number, start: number, end: number):
 /** Where a primitive's label sits, so labels do not have to carry coordinates. */
 function labelAnchor(el: DiagramElement): [number, number] | null {
   switch (el.t) {
-    case "line": return [(el.x1 + el.x2) / 2, (el.y1 + el.y2) / 2 - LABEL_OFFSET];
-    case "circle": return [el.cx, el.cy - el.r - LABEL_OFFSET];
-    case "rect": return [el.x + el.w / 2, el.y - LABEL_OFFSET];
-    case "arc": return [el.cx, el.cy - el.r - LABEL_OFFSET];
+    case "line":
+      return [(el.x1 + el.x2) / 2, (el.y1 + el.y2) / 2 - LABEL_OFFSET];
+    case "circle":
+      return [el.cx, el.cy - el.r - LABEL_OFFSET];
+    case "rect":
+      return [el.x + el.w / 2, el.y - LABEL_OFFSET];
+    case "arc":
+      return [el.cx, el.cy - el.r - LABEL_OFFSET];
     case "polygon": {
       const xs = el.points.map((p) => p[0]);
       const ys = el.points.map((p) => p[1]);
       return [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys) - LABEL_OFFSET];
     }
-    case "label": return null;
+    case "label":
+      return null;
   }
 }
 
@@ -55,27 +60,48 @@ export function Diagram({ spec }: { spec: DiagramSpec }) {
         aria-label="diagram"
       >
         <defs>
-          <marker id={`dia-${arrowId}`} viewBox="0 0 10 10" refX="9" refY="5"
-            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker
+            id={`dia-${arrowId}`}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
             <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
           </marker>
         </defs>
 
         {spec.elements.map((el, i) => {
           const anchor = labelAnchor(el);
-          const label = el.t !== "label" && el.label
-            ? <text x={anchor![0]} y={anchor![1]} fontSize="9" textAnchor="middle"
-                fill="currentColor" stroke="none">{el.label}</text>
-            : null;
+          const label =
+            el.t !== "label" && el.label ? (
+              <text
+                x={anchor![0]}
+                y={anchor![1]}
+                fontSize="9"
+                textAnchor="middle"
+                fill="currentColor"
+                stroke="none"
+              >
+                {el.label}
+              </text>
+            ) : null;
 
           switch (el.t) {
             case "line":
               return (
                 <g key={i} stroke="currentColor" strokeWidth="1.5" fill="none">
                   <line
-                    x1={el.x1} y1={el.y1} x2={el.x2} y2={el.y2}
+                    x1={el.x1}
+                    y1={el.y1}
+                    x2={el.x2}
+                    y2={el.y2}
                     strokeDasharray={el.dashed ? "4 3" : undefined}
-                    markerEnd={el.arrow === "end" || el.arrow === "both" ? `url(#dia-${arrowId})` : undefined}
+                    markerEnd={
+                      el.arrow === "end" || el.arrow === "both" ? `url(#dia-${arrowId})` : undefined
+                    }
                     markerStart={el.arrow === "both" ? `url(#dia-${arrowId})` : undefined}
                   />
                   {label}
@@ -83,8 +109,12 @@ export function Diagram({ spec }: { spec: DiagramSpec }) {
               );
             case "circle":
               return (
-                <g key={i} stroke="currentColor" strokeWidth="1.5"
-                  fill={el.fill ? "currentColor" : "none"}>
+                <g
+                  key={i}
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  fill={el.fill ? "currentColor" : "none"}
+                >
                   <circle cx={el.cx} cy={el.cy} r={el.r} />
                   {label}
                 </g>
@@ -105,8 +135,13 @@ export function Diagram({ spec }: { spec: DiagramSpec }) {
               );
             case "polygon":
               return (
-                <g key={i} stroke="currentColor" strokeWidth="1.5"
-                  fill={el.fill ? "currentColor" : "none"} fillOpacity={el.fill ? 0.15 : undefined}>
+                <g
+                  key={i}
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  fill={el.fill ? "currentColor" : "none"}
+                  fillOpacity={el.fill ? 0.15 : undefined}
+                >
                   <polygon points={el.points.map((p) => p.join(",")).join(" ")} />
                   {label}
                 </g>
@@ -114,7 +149,14 @@ export function Diagram({ spec }: { spec: DiagramSpec }) {
             case "label":
               if (el.latex) return null;
               return (
-                <text key={i} x={el.x} y={el.y} fontSize="10" fill="currentColor" textAnchor="middle">
+                <text
+                  key={i}
+                  x={el.x}
+                  y={el.y}
+                  fontSize="10"
+                  fill="currentColor"
+                  textAnchor="middle"
+                >
                   {el.text}
                 </text>
               );

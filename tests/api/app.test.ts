@@ -4,24 +4,35 @@ import { accounts, app, limiter, state } from "./harness";
 
 const base = "http://localhost";
 const get = (path: string, token?: string) =>
-  app.handle(new Request(`${base}${path}`, { headers: token ? { cookie: `learnit_session=${token}` } : {} }));
+  app.handle(
+    new Request(`${base}${path}`, { headers: token ? { cookie: `learnit_session=${token}` } : {} }),
+  );
 const post = (path: string, token: string | undefined, body: unknown) =>
-  app.handle(new Request(`${base}${path}`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      ...(token ? { cookie: `learnit_session=${token}` } : {}),
-    },
-    body: typeof body === "string" ? body : JSON.stringify(body),
-  }));
+  app.handle(
+    new Request(`${base}${path}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(token ? { cookie: `learnit_session=${token}` } : {}),
+      },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+  );
 const put = (path: string, token: string, body: unknown) =>
-  app.handle(new Request(`${base}${path}`, {
-    method: "PUT",
-    headers: { "content-type": "application/json", cookie: `learnit_session=${token}` },
-    body: JSON.stringify(body),
-  }));
+  app.handle(
+    new Request(`${base}${path}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", cookie: `learnit_session=${token}` },
+      body: JSON.stringify(body),
+    }),
+  );
 const del = (path: string, token: string) =>
-  app.handle(new Request(`${base}${path}`, { method: "DELETE", headers: { cookie: `learnit_session=${token}` } }));
+  app.handle(
+    new Request(`${base}${path}`, {
+      method: "DELETE",
+      headers: { cookie: `learnit_session=${token}` },
+    }),
+  );
 
 let token = "";
 let userId = "";
@@ -94,7 +105,7 @@ describe("goals CRUD", () => {
     expect(body.language).toBe("german");
 
     const listed = await get("/api/goals", token);
-    expect(((await listed.json()) as unknown[])).toHaveLength(1);
+    expect((await listed.json()) as unknown[]).toHaveLength(1);
   });
 
   test("rejects a goal with a blank objective", async () => {
@@ -149,7 +160,11 @@ describe("streak", () => {
 
 describe("vocabulary", () => {
   test("creates and lists an entry", async () => {
-    const created = await post("/api/vocabulary", token, { word: "Haus", meaning: "house", language: "german" });
+    const created = await post("/api/vocabulary", token, {
+      word: "Haus",
+      meaning: "house",
+      language: "german",
+    });
     expect(created.status).toBe(200);
     const listed = await get("/api/vocabulary", token);
     const arr = (await listed.json()) as { word: string }[];
@@ -173,7 +188,11 @@ describe("preferences", () => {
   test("returns defaults when nothing is stored", async () => {
     const res = await get("/api/preferences", token);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ activePathId: null, nativeLanguage: "english", difficultyBias: 0 });
+    expect(await res.json()).toEqual({
+      activePathId: null,
+      nativeLanguage: "english",
+      difficultyBias: 0,
+    });
   });
 
   test("persists a valid update", async () => {

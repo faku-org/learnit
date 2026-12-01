@@ -92,7 +92,10 @@ export function Plot({ spec }: { spec: PlotSpec }) {
         const padding = Math.max((hi - lo) * 0.12, 0.5);
         y0 = Math.max(lo - padding, -cap);
         y1 = Math.min(hi + padding, cap);
-        if (y0 >= y1) { y0 -= 1; y1 += 1; }
+        if (y0 >= y1) {
+          y0 -= 1;
+          y1 += 1;
+        }
       }
     }
     return { bounds: { x0, x1, y0, y1 } as Bounds, curves: sampled };
@@ -101,7 +104,9 @@ export function Plot({ spec }: { spec: PlotSpec }) {
   const sx = (x: number): number =>
     PAD.left + ((x - bounds.x0) / (bounds.x1 - bounds.x0)) * (WIDTH - PAD.left - PAD.right);
   const sy = (y: number): number =>
-    HEIGHT - PAD.bottom - ((y - bounds.y0) / (bounds.y1 - bounds.y0)) * (HEIGHT - PAD.top - PAD.bottom);
+    HEIGHT -
+    PAD.bottom -
+    ((y - bounds.y0) / (bounds.y1 - bounds.y0)) * (HEIGHT - PAD.top - PAD.bottom);
 
   const xTicks = ticksFor(bounds.x0, bounds.x1);
   const yTicks = spec.type === "number_line" ? [] : ticksFor(bounds.y0, bounds.y1);
@@ -116,8 +121,10 @@ export function Plot({ spec }: { spec: PlotSpec }) {
     let run: string[] = [];
     for (const point of points) {
       if (inWindow(point)) run.push(`${sx(point[0]).toFixed(2)},${sy(point[1]).toFixed(2)}`);
-      else if (run.length > 1) { runs.push(run.join(" ")); run = []; }
-      else run = [];
+      else if (run.length > 1) {
+        runs.push(run.join(" "));
+        run = [];
+      } else run = [];
     }
     if (run.length > 1) runs.push(run.join(" "));
     return runs;
@@ -132,8 +139,15 @@ export function Plot({ spec }: { spec: PlotSpec }) {
         aria-label={spec.xLabel && spec.yLabel ? `${spec.yLabel} against ${spec.xLabel}` : "plot"}
       >
         <defs>
-          <marker id={`arrow-${arrowId}`} viewBox="0 0 10 10" refX="9" refY="5"
-            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker
+            id={`arrow-${arrowId}`}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
             <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
           </marker>
         </defs>
@@ -158,11 +172,17 @@ export function Plot({ spec }: { spec: PlotSpec }) {
 
         <g fill="currentColor" fontSize="8" opacity="0.7">
           {xTicks.map((t) => (
-            <text key={`tx${t}`} x={sx(t)} y={axisY + 11} textAnchor="middle">{formatTick(t)}</text>
+            <text key={`tx${t}`} x={sx(t)} y={axisY + 11} textAnchor="middle">
+              {formatTick(t)}
+            </text>
           ))}
-          {yTicks.filter((t) => t !== 0).map((t) => (
-            <text key={`ty${t}`} x={axisX - 4} y={sy(t) + 3} textAnchor="end">{formatTick(t)}</text>
-          ))}
+          {yTicks
+            .filter((t) => t !== 0)
+            .map((t) => (
+              <text key={`ty${t}`} x={axisX - 4} y={sy(t) + 3} textAnchor="end">
+                {formatTick(t)}
+              </text>
+            ))}
         </g>
 
         {spec.series.map((series, i) => {
@@ -172,12 +192,20 @@ export function Plot({ spec }: { spec: PlotSpec }) {
 
           if (series.vectors) {
             return (
-              <g key={i} className={color} stroke="currentColor" strokeWidth="1.6" fill="currentColor">
+              <g
+                key={i}
+                className={color}
+                stroke="currentColor"
+                strokeWidth="1.6"
+                fill="currentColor"
+              >
                 {series.vectors.map((v, j) => (
                   <g key={j}>
                     <line
-                      x1={sx(v.from[0])} y1={sy(v.from[1])}
-                      x2={sx(v.to[0])} y2={sy(v.to[1])}
+                      x1={sx(v.from[0])}
+                      y1={sy(v.from[1])}
+                      x2={sx(v.to[0])}
+                      y2={sy(v.to[1])}
                       markerEnd={`url(#arrow-${arrowId})`}
                     />
                     {v.label && (
@@ -234,18 +262,28 @@ export function Plot({ spec }: { spec: PlotSpec }) {
           <g key={i} className="text-foreground">
             <circle cx={sx(m.x)} cy={sy(m.y)} r="3" fill="currentColor" />
             {m.label && (
-              <text x={sx(m.x) + 5} y={sy(m.y) - 5} fontSize="9" fill="currentColor">{m.label}</text>
+              <text x={sx(m.x) + 5} y={sy(m.y) - 5} fontSize="9" fill="currentColor">
+                {m.label}
+              </text>
             )}
           </g>
         ))}
 
         {spec.xLabel && (
-          <text x={WIDTH - PAD.right} y={HEIGHT - 4} fontSize="9" textAnchor="end" fill="currentColor">
+          <text
+            x={WIDTH - PAD.right}
+            y={HEIGHT - 4}
+            fontSize="9"
+            textAnchor="end"
+            fill="currentColor"
+          >
             {spec.xLabel}
           </text>
         )}
         {spec.yLabel && (
-          <text x={6} y={PAD.top} fontSize="9" fill="currentColor">{spec.yLabel}</text>
+          <text x={6} y={PAD.top} fontSize="9" fill="currentColor">
+            {spec.yLabel}
+          </text>
         )}
       </svg>
 
@@ -253,7 +291,10 @@ export function Plot({ spec }: { spec: PlotSpec }) {
         <figcaption className="flex flex-wrap gap-3 mt-1 text-[11px] text-muted-foreground">
           {spec.series.map((s, i) =>
             s.label ? (
-              <span key={i} className={`flex items-center gap-1 ${SERIES_COLORS[i % SERIES_COLORS.length]}`}>
+              <span
+                key={i}
+                className={`flex items-center gap-1 ${SERIES_COLORS[i % SERIES_COLORS.length]}`}
+              >
                 <span className="w-3 h-0.5 bg-current rounded-full" />
                 <span className="text-muted-foreground">{s.label}</span>
               </span>

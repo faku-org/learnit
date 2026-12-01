@@ -33,8 +33,13 @@ delete process.env.LEARNIT_INSECURE_COOKIES;
 export const SERVICE_TOKEN = "test-service-token-aaaaaaaaaaaaaaaaaaaaaaaa";
 export const SERVICE_TOKEN_NEXT = "test-service-token-bbbbbbbbbbbbbbbbbbbbbbbb";
 process.env.SERVICE_TOKENS = `${SERVICE_TOKEN}, ${SERVICE_TOKEN_NEXT}`;
-const signing = (await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"])) as CryptoKeyPair;
-export const CREDENTIAL_KEY = Buffer.from(await crypto.subtle.exportKey("pkcs8", signing.privateKey)).toString("base64");
+const signing = (await crypto.subtle.generateKey("Ed25519", true, [
+  "sign",
+  "verify",
+])) as CryptoKeyPair;
+export const CREDENTIAL_KEY = Buffer.from(
+  await crypto.subtle.exportKey("pkcs8", signing.privateKey),
+).toString("base64");
 process.env.LEARNIT_CREDENTIAL_KEY = CREDENTIAL_KEY;
 
 export const { app } = await import("../../api/src/app");

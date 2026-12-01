@@ -18,19 +18,19 @@ Roles are shadcn names exposed to Tailwind v4 through `@theme inline` in `src/st
 in both themes; values change under `.dark`. Dark is the default (`<html class="dark">` in `AppLayout.astro`); the
 `:root` block is the light fallback.
 
-| Role | Light | Dark |
-|---|---|---|
-| `background` (canvas) | `#f0fffe` | `#001c30` |
-| `foreground` (text) | `#1a2e38` (13.7:1 on background) | `#dafffb` (16.3:1) |
-| `card` / `popover` (surface) | `#ffffff` (text 14.1:1) | `#041e2f` (text 16.0:1) |
-| `secondary` / `muted` / `input` (inset) | `#e0f7f5` | `#0a2840` |
-| `muted-foreground` (secondary text) | `#176b87` (5.4:1 on muted, 5.9:1 on background) | `#64ccc5` (7.9:1 on muted, 9.1:1 on background) |
-| `primary` + `primary-foreground` | `#176b87` + `#dafffb` (5.6:1) | `#176b87` + `#dafffb` (5.6:1) |
-| `accent` + `accent-foreground` | `#64ccc5` + `#001c30` (9.1:1) | `#64ccc5` + `#001c30` (9.1:1) |
-| `destructive` + foreground | `#ef4444` + `#ffffff` (3.8:1, fails AA) | `#ef4444` + `#dafffb` (3.5:1, fails AA) |
-| `border` | `rgba(23,107,135,.2)` | `rgba(100,204,197,.12)` |
-| `ring` (focus) | `#176b87` | `#176b87` (2.9:1 on background, below the 3:1 non-text minimum) |
-| `--radius` | `0.5rem` (`sm` −4px, `md` −2px, `lg` base, `xl` +4px) | same |
+| Role                                    | Light                                                 | Dark                                                            |
+| --------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| `background` (canvas)                   | `#f0fffe`                                             | `#001c30`                                                       |
+| `foreground` (text)                     | `#1a2e38` (13.7:1 on background)                      | `#dafffb` (16.3:1)                                              |
+| `card` / `popover` (surface)            | `#ffffff` (text 14.1:1)                               | `#041e2f` (text 16.0:1)                                         |
+| `secondary` / `muted` / `input` (inset) | `#e0f7f5`                                             | `#0a2840`                                                       |
+| `muted-foreground` (secondary text)     | `#176b87` (5.4:1 on muted, 5.9:1 on background)       | `#64ccc5` (7.9:1 on muted, 9.1:1 on background)                 |
+| `primary` + `primary-foreground`        | `#176b87` + `#dafffb` (5.6:1)                         | `#176b87` + `#dafffb` (5.6:1)                                   |
+| `accent` + `accent-foreground`          | `#64ccc5` + `#001c30` (9.1:1)                         | `#64ccc5` + `#001c30` (9.1:1)                                   |
+| `destructive` + foreground              | `#ef4444` + `#ffffff` (3.8:1, fails AA)               | `#ef4444` + `#dafffb` (3.5:1, fails AA)                         |
+| `border`                                | `rgba(23,107,135,.2)`                                 | `rgba(100,204,197,.12)`                                         |
+| `ring` (focus)                          | `#176b87`                                             | `#176b87` (2.9:1 on background, below the 3:1 non-text minimum) |
+| `--radius`                              | `0.5rem` (`sm` −4px, `md` −2px, `lg` base, `xl` +4px) | same                                                            |
 
 Depth is borders, not shadows. Components use roles only; no raw colors.
 
@@ -49,15 +49,15 @@ Depth is borders, not shadows. Components use roles only; no raw colors.
 
 ## Views
 
-| Route | Purpose |
-|---|---|
-| `/` | Dashboard: stats and the learning path |
-| `/learn` | Lessons and calibration |
-| `/exercises` | Practice |
-| `/speak` | Voice practice |
-| `/vocabulary` | Saved vocabulary |
-| `/goals` | Goals and streak |
-| `/settings` | Account, language, preferences |
+| Route         | Purpose                                |
+| ------------- | -------------------------------------- |
+| `/`           | Dashboard: stats and the learning path |
+| `/learn`      | Lessons and calibration                |
+| `/exercises`  | Practice                               |
+| `/speak`      | Voice practice                         |
+| `/vocabulary` | Saved vocabulary                       |
+| `/goals`      | Goals and streak                       |
+| `/settings`   | Account, language, preferences         |
 
 ## Keyboard map (tools) / touch flows (products)
 

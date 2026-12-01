@@ -15,9 +15,10 @@
     "test": "bun test --timeout 20000",
     "typecheck": "bunx tsc --noEmit && cd api && bunx tsc --noEmit",
     "lint": "bunx oxlint src tests api/src scripts",
-    "format": "bunx oxfmt src",
+    "format": "oxfmt",
     "check:scoped": "bun scripts/check-scoped.ts",
-    "check": "bun run typecheck && bun run lint && bun run check:scoped && bun run test"
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run check:scoped && bun run test",
+    "format:check": "oxfmt --check"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.0",

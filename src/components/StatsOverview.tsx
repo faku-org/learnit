@@ -76,8 +76,7 @@ export function StatsOverview({ stats }: { stats: Overview }) {
   if (stats.totalAnswered === 0) {
     return (
       <motion.p variants={itemVariants} className="text-sm text-muted-foreground mb-6">
-        {stats.recommendations[0]?.message ??
-          "Answer a few exercises to start seeing your stats."}
+        {stats.recommendations[0]?.message ?? "Answer a few exercises to start seeing your stats."}
       </motion.p>
     );
   }

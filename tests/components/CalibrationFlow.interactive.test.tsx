@@ -44,7 +44,13 @@ describe("CalibrationFlow interaction", () => {
   test("skip calls onSkip without starting the quiz", async () => {
     const user = userEvent.setup();
     let skipped = false;
-    render(<CalibrationFlow subject="Macroeconomics" onComplete={() => {}} onSkip={() => (skipped = true)} />);
+    render(
+      <CalibrationFlow
+        subject="Macroeconomics"
+        onComplete={() => {}}
+        onSkip={() => (skipped = true)}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "Skip" }));
     expect(skipped).toBe(true);
   });

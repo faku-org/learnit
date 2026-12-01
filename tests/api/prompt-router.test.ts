@@ -1,8 +1,25 @@
 import { describe, expect, test } from "bun:test";
 import { resolveSpec } from "../../api/src/domains";
-import { CALIBRATION_SYSTEM_PROMPT, EXERCISE_SYSTEM_PROMPT, MODULE_TOPICS_SYSTEM_PROMPT, PATH_OUTLINE_SYSTEM_PROMPT } from "../../api/src/prompts";
-import { CALIBRATION_ITEM_SYSTEM_PROMPT, generalExerciseSystemPrompt, generalModuleTopicsSystemPrompt, generalPathOutlineSystemPrompt, type SubjectContext } from "../../api/src/prompts-general";
-import { calibrationStagePrompt, exercisePrompt, moduleTopicsPrompt, pathOutlinePrompt, pickNextType } from "../../api/src/prompt-router";
+import {
+  CALIBRATION_SYSTEM_PROMPT,
+  EXERCISE_SYSTEM_PROMPT,
+  MODULE_TOPICS_SYSTEM_PROMPT,
+  PATH_OUTLINE_SYSTEM_PROMPT,
+} from "../../api/src/prompts";
+import {
+  CALIBRATION_ITEM_SYSTEM_PROMPT,
+  generalExerciseSystemPrompt,
+  generalModuleTopicsSystemPrompt,
+  generalPathOutlineSystemPrompt,
+  type SubjectContext,
+} from "../../api/src/prompts-general";
+import {
+  calibrationStagePrompt,
+  exercisePrompt,
+  moduleTopicsPrompt,
+  pathOutlinePrompt,
+  pickNextType,
+} from "../../api/src/prompt-router";
 import type { ExerciseType } from "../../api/src/domains";
 
 const languageCtx: SubjectContext = {
@@ -48,16 +65,24 @@ describe("pathOutlinePrompt", () => {
 describe("moduleTopicsPrompt", () => {
   test("routes on the prompt family", () => {
     const lang = moduleTopicsPrompt(languageCtx, {
-      objective: "x", startingLevel: "complete_beginner",
+      objective: "x",
+      startingLevel: "complete_beginner",
       module: { name: "Basics", order: 0 },
-      previousModules: [], nextModule: null, coveredTopics: [], performance: null,
+      previousModules: [],
+      nextModule: null,
+      coveredTopics: [],
+      performance: null,
     });
     expect(lang.system).toBe(MODULE_TOPICS_SYSTEM_PROMPT);
 
     const math = moduleTopicsPrompt(mathCtx, {
-      objective: "x", startingLevel: "complete_beginner",
+      objective: "x",
+      startingLevel: "complete_beginner",
       module: { name: "Limits", order: 0 },
-      previousModules: [], nextModule: null, coveredTopics: [], performance: null,
+      previousModules: [],
+      nextModule: null,
+      coveredTopics: [],
+      performance: null,
     });
     expect(math.system).toBe(generalModuleTopicsSystemPrompt(mathCtx.spec));
   });
@@ -65,11 +90,19 @@ describe("moduleTopicsPrompt", () => {
 
 describe("exercisePrompt", () => {
   test("routes on the prompt family", () => {
-    const lang = exercisePrompt(languageCtx, { level: "beginner", topic: "Greetings", type: "fill_blank" });
+    const lang = exercisePrompt(languageCtx, {
+      level: "beginner",
+      topic: "Greetings",
+      type: "fill_blank",
+    });
     expect(lang.system).toBe(EXERCISE_SYSTEM_PROMPT);
     expect(lang.user).toContain("German");
 
-    const math = exercisePrompt(mathCtx, { level: "beginner", topic: "Derivatives", type: "symbolic" });
+    const math = exercisePrompt(mathCtx, {
+      level: "beginner",
+      topic: "Derivatives",
+      type: "symbolic",
+    });
     expect(math.system).toBe(generalExerciseSystemPrompt(mathCtx.spec));
   });
 });
@@ -77,12 +110,22 @@ describe("exercisePrompt", () => {
 describe("calibrationStagePrompt", () => {
   test("routes on the prompt family", () => {
     const lang = calibrationStagePrompt(languageCtx, {
-      probeLevel: "beginner", stage: 1, topics: [], usedTopics: [], askedQuestions: [], stageSize: 5,
+      probeLevel: "beginner",
+      stage: 1,
+      topics: [],
+      usedTopics: [],
+      askedQuestions: [],
+      stageSize: 5,
     });
     expect(lang.system).toBe(CALIBRATION_SYSTEM_PROMPT);
 
     const math = calibrationStagePrompt(mathCtx, {
-      probeLevel: "beginner", stage: 1, topics: ["limits"], usedTopics: [], askedQuestions: [], stageSize: 5,
+      probeLevel: "beginner",
+      stage: 1,
+      topics: ["limits"],
+      usedTopics: [],
+      askedQuestions: [],
+      stageSize: 5,
     });
     expect(math.system).toBe(CALIBRATION_ITEM_SYSTEM_PROMPT);
     expect(math.user).toContain("limits");

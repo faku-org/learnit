@@ -135,7 +135,11 @@ describe("nextExercise: cached", () => {
     const second = await nextExercise(state.db as never, input(ben), gatedGenerator());
     if (first.status !== "ready" || second.status !== "ready") throw new Error("expected ready");
     // Same bank, each student's own card.
-    expect(cards()._docs.map((c) => c.userId).sort()).toEqual([anna, ben].sort());
+    expect(
+      cards()
+        ._docs.map((c) => c.userId)
+        .sort(),
+    ).toEqual([anna, ben].sort());
     expect(second.delivery).toBe("cached");
   });
 });
@@ -165,7 +169,12 @@ describe("nextExercise: generating", () => {
     await whenIdle();
     expect(stub.calls).toBe(PREFETCH_TARGET);
     expect(bank()._docs).toHaveLength(PREFETCH_TARGET);
-    expect(bank()._docs[0]).toMatchObject({ topicKey, bankKey: "general", level: "beginner", topic });
+    expect(bank()._docs[0]).toMatchObject({
+      topicKey,
+      bankKey: "general",
+      level: "beginner",
+      topic,
+    });
   });
 
   test("rotates exercise types across a batch", async () => {
@@ -217,14 +226,20 @@ describe("nextExercise: generating", () => {
     const origError = console.error;
     console.error = () => {};
     try {
-      expect((await nextExercise(state.db as never, input(user), failing)).status).toBe("generating");
+      expect((await nextExercise(state.db as never, input(user), failing)).status).toBe(
+        "generating",
+      );
       failing.release();
       await whenIdle();
-      await expect(nextExercise(state.db as never, input(user), failing)).rejects.toThrow("model down");
+      await expect(nextExercise(state.db as never, input(user), failing)).rejects.toThrow(
+        "model down",
+      );
 
       const healthy = gatedGenerator();
       healthy.release();
-      expect((await nextExercise(state.db as never, input(user), healthy)).status).toBe("generating");
+      expect((await nextExercise(state.db as never, input(user), healthy)).status).toBe(
+        "generating",
+      );
       await whenIdle();
       expect(healthy.calls).toBe(PREFETCH_TARGET);
     } finally {
@@ -266,9 +281,12 @@ describe("GET /api/exercises/next", () => {
     token = (await accounts.startSession(userId)).token;
   });
 
-  const url = "http://localhost/api/exercises/next?subject=Philosophy&taxonomyLeaf=general&bankKey=general&topic=Greetings";
+  const url =
+    "http://localhost/api/exercises/next?subject=Philosophy&taxonomyLeaf=general&bankKey=general&topic=Greetings";
   const ask = (withToken = true) =>
-    app.handle(new Request(url, { headers: withToken ? { cookie: `learnit_session=${token}` } : {} }));
+    app.handle(
+      new Request(url, { headers: withToken ? { cookie: `learnit_session=${token}` } : {} }),
+    );
 
   test("rejects an anonymous caller", async () => {
     const res = await ask(false);
@@ -290,7 +308,10 @@ describe("GET /api/exercises/next", () => {
 
     const miss = await ask();
     expect(miss.status).toBe(202);
-    expect(await miss.json()).toMatchObject({ _status: "generating", retryAfterMs: expect.any(Number) });
+    expect(await miss.json()).toMatchObject({
+      _status: "generating",
+      retryAfterMs: expect.any(Number),
+    });
 
     stub.release();
     await whenIdle();

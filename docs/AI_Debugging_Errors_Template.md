@@ -21,15 +21,15 @@ priority: high
 
 ## 1. Project Context (complete per project)
 
-| Field | Value |
-|-------|-------|
-| Project name | |
-| App type | (SPA / API / full-stack / library) |
-| Frontend / Backend | (React 19 / Elysia / other) |
+| Field                   | Value                                                |
+| ----------------------- | ---------------------------------------------------- |
+| Project name            |                                                      |
+| App type                | (SPA / API / full-stack / library)                   |
+| Frontend / Backend      | (React 19 / Elysia / other)                          |
 | Error reporting service | (Sentry / none / other — check `package.json` + env) |
-| Logging approach | (structured JSON / pino / console / none) |
-| Alert channel | (Discord webhook / Telegram / email / none) |
-| Known error taxonomy | (project-specific error codes, if any) |
+| Logging approach        | (structured JSON / pino / console / none)            |
+| Alert channel           | (Discord webhook / Telegram / email / none)          |
+| Known error taxonomy    | (project-specific error codes, if any)               |
 
 ## 2. Non-negotiables
 
@@ -131,8 +131,13 @@ journalctl -u <service> --no-pager -n 100   # service logs (systemd)
 - **API error bodies follow one shape:**
 
 ```json
-{ "error": { "code": "user_not_found", "message": "User does not exist",
-  "details": { "field": "email" } } }
+{
+  "error": {
+    "code": "user_not_found",
+    "message": "User does not exist",
+    "details": { "field": "email" }
+  }
+}
 ```
 
 - **Backend error classes:** a base `AppError` with `(code, status, details)`

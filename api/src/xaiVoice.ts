@@ -9,18 +9,40 @@ function authHeaders(extra?: Record<string, string>): Record<string, string> {
 // region. Languages xAI doesn't officially list (dutch, swedish, polish) fall
 // back to "auto" detection rather than a guessed, possibly-rejected code.
 const TTS_LANGUAGE_CODES: Record<string, string> = {
-  japanese: "ja", chinese: "zh", korean: "ko", spanish: "es-ES", french: "fr",
-  german: "de", italian: "it", portuguese: "pt-BR", russian: "ru", arabic: "ar-SA",
-  hindi: "hi", english: "en",
+  japanese: "ja",
+  chinese: "zh",
+  korean: "ko",
+  spanish: "es-ES",
+  french: "fr",
+  german: "de",
+  italian: "it",
+  portuguese: "pt-BR",
+  russian: "ru",
+  arabic: "ar-SA",
+  hindi: "hi",
+  english: "en",
 };
 
 // The STT endpoint transcribes any language regardless of this hint — it only
 // enables number/currency formatting — and it accepts plain codes for every
 // language this app supports, including dutch/swedish/polish.
 const STT_LANGUAGE_CODES: Record<string, string> = {
-  japanese: "ja", chinese: "zh", korean: "ko", spanish: "es", french: "fr",
-  german: "de", italian: "it", portuguese: "pt", russian: "ru", arabic: "ar",
-  hindi: "hi", dutch: "nl", swedish: "sv", polish: "pl", turkish: "tr", english: "en",
+  japanese: "ja",
+  chinese: "zh",
+  korean: "ko",
+  spanish: "es",
+  french: "fr",
+  german: "de",
+  italian: "it",
+  portuguese: "pt",
+  russian: "ru",
+  arabic: "ar",
+  hindi: "hi",
+  dutch: "nl",
+  swedish: "sv",
+  polish: "pl",
+  turkish: "tr",
+  english: "en",
 };
 
 export function ttsLanguageCode(language: string): string {
@@ -46,7 +68,10 @@ export async function synthesizeSpeechXai(
   if (!res.ok) {
     throw new Error(`xAI TTS failed: ${res.status} ${await res.text()}`);
   }
-  return { buffer: await res.arrayBuffer(), contentType: res.headers.get("content-type") ?? "audio/mpeg" };
+  return {
+    buffer: await res.arrayBuffer(),
+    contentType: res.headers.get("content-type") ?? "audio/mpeg",
+  };
 }
 
 export async function transcribeSpeechXai(audio: File, language?: string): Promise<string> {

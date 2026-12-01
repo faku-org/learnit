@@ -17,13 +17,13 @@ LearnIt! is a full-stack language learning application. The frontend (Astro + Re
 
 ## Tech stack
 
-| Layer | Tech |
-|-------|------|
+| Layer    | Tech                                                                          |
+| -------- | ----------------------------------------------------------------------------- |
 | Frontend | Astro 7, React 19, TailwindCSS v4, shadcn/ui-style primitives, Motion, Sonner |
-| Backend | Elysia (Bun-native), MongoDB, Zod |
-| AI | Deepseek via the OpenAI-compatible SDK |
-| Runtime | Bun |
-| Tooling | TypeScript, oxlint, oxfmt |
+| Backend  | Elysia (Bun-native), MongoDB, Zod                                             |
+| AI       | Deepseek via the OpenAI-compatible SDK                                        |
+| Runtime  | Bun                                                                           |
+| Tooling  | TypeScript, oxlint, oxfmt                                                     |
 
 ## Getting started
 

@@ -136,14 +136,24 @@ function advanceTopic(progress: Progress, modules: RoadmapModule[]): Progress {
   while (modIdx < modules.length) {
     const topics = modules[modIdx].topics ?? [];
     if (topIdx < topics.length) {
-      return { ...progress, completedTopics: completed, currentModuleIndex: modIdx, currentTopicIndex: topIdx };
+      return {
+        ...progress,
+        completedTopics: completed,
+        currentModuleIndex: modIdx,
+        currentTopicIndex: topIdx,
+      };
     }
     modIdx++;
     topIdx = 0;
     // Land on the next module even if its topics have not been generated yet —
     // hydration is triggered on arrival. Never skip past an outlined module.
     if (modIdx < modules.length && (modules[modIdx].topics?.length ?? 0) === 0) {
-      return { ...progress, completedTopics: completed, currentModuleIndex: modIdx, currentTopicIndex: 0 };
+      return {
+        ...progress,
+        completedTopics: completed,
+        currentModuleIndex: modIdx,
+        currentTopicIndex: 0,
+      };
     }
   }
   return {
@@ -200,13 +210,23 @@ function LearnInner() {
   const hydratingRef = useRef<Set<number>>(new Set());
   const shownAtRef = useRef<number>(Date.now());
 
-  useEffect(() => { queueRef.current = exerciseQueue; }, [exerciseQueue]);
-  useEffect(() => { currentPathRef.current = currentPath; }, [currentPath]);
-  useEffect(() => { progressRef.current = progress; }, [progress]);
-  useEffect(() => { activeTopicRef.current = activeTopicKey; }, [activeTopicKey]);
+  useEffect(() => {
+    queueRef.current = exerciseQueue;
+  }, [exerciseQueue]);
+  useEffect(() => {
+    currentPathRef.current = currentPath;
+  }, [currentPath]);
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
+  useEffect(() => {
+    activeTopicRef.current = activeTopicKey;
+  }, [activeTopicKey]);
 
   // Time-on-exercise starts when it lands on screen, whatever put it there.
-  useEffect(() => { if (exercise) shownAtRef.current = Date.now(); }, [exercise]);
+  useEffect(() => {
+    if (exercise) shownAtRef.current = Date.now();
+  }, [exercise]);
 
   const currentTopicName = useMemo(() => {
     if (!currentPath || !progress) return null;
@@ -215,9 +235,8 @@ function LearnInner() {
       return currentPath.modules[mIdx]?.topics?.[tIdx]?.name ?? null;
     }
     return (
-      currentPath.modules[progress.currentModuleIndex]?.topics?.[
-        progress.currentTopicIndex
-      ]?.name ?? null
+      currentPath.modules[progress.currentModuleIndex]?.topics?.[progress.currentTopicIndex]
+        ?.name ?? null
     );
   }, [currentPath, progress, activeTopicKey]);
 
@@ -244,10 +263,7 @@ function LearnInner() {
    * `correctAnswer`, `pairs`, or `words` instead. Either way there is one
    * grading path, and the same module runs on the server.
    */
-  const gradingSpec = useMemo(
-    () => (exercise ? gradingSpecOf(exercise) : null),
-    [exercise],
-  );
+  const gradingSpec = useMemo(() => (exercise ? gradingSpecOf(exercise) : null), [exercise]);
 
   // The empty answer is shaped by the grading mode, so switching from a
   // multiple-choice exercise to a symbolic one swaps the field rather than
@@ -478,7 +494,11 @@ function LearnInner() {
   }, [prevExercise]);
 
   const persistProgress = useCallback(async (newProg: Progress) => {
-    try { await saveProgress(newProg); } catch { /* non-critical */ }
+    try {
+      await saveProgress(newProg);
+    } catch {
+      /* non-critical */
+    }
   }, []);
 
   /** Close the finished lesson (and its section, if that was its last topic). */
@@ -525,12 +545,7 @@ function LearnInner() {
     const sectionDone =
       newProg.currentModuleIndex !== prog.currentModuleIndex ||
       newProg.currentTopicIndex === prog.currentTopicIndex;
-    await reportCompletion(
-      path._id,
-      prog.currentModuleIndex,
-      prog.currentTopicIndex,
-      sectionDone,
-    );
+    await reportCompletion(path._id, prog.currentModuleIndex, prog.currentTopicIndex, sectionDone);
   }, [persistProgress, reportCompletion]);
 
   const handleWrongAnswer = useCallback(() => {
@@ -729,11 +744,11 @@ function LearnInner() {
     setSavingWord(wordToSave);
     setShowWordMenu(false);
     try {
-      const saved = await addVocabulary({
+      const saved = (await addVocabulary({
         word: wordToSave,
         meaning: wm.meaning,
         language: currentPath ? subjectNameOf(currentPath) : "",
-      }) as unknown as { _id: string };
+      })) as unknown as { _id: string };
       toast.success(t("learn.toastWordSaved", { word: wordToSave }));
       enrichVocabulary(saved._id, {
         word: wordToSave,
@@ -777,10 +792,7 @@ function LearnInner() {
   return (
     <div className="flex">
       {showFeedback && !lessonSummary && !sectionSummary && (
-        <FeedbackModal
-          exerciseCount={answeredCount}
-          onClose={() => setShowFeedback(false)}
-        />
+        <FeedbackModal exerciseCount={answeredCount} onClose={() => setShowFeedback(false)} />
       )}
 
       {/* Never stacked: dismissing the lesson report reveals the section one. */}
@@ -809,8 +821,7 @@ function LearnInner() {
                 modules={currentPath.modules}
                 progress={progress}
                 activeTopicKey={
-                  activeTopicKey ??
-                  `${progress.currentModuleIndex}-${progress.currentTopicIndex}`
+                  activeTopicKey ?? `${progress.currentModuleIndex}-${progress.currentTopicIndex}`
                 }
                 correctToAdvance={CORRECT_TO_ADVANCE}
                 hydratingModules={hydratingModules}
@@ -933,7 +944,11 @@ function LearnInner() {
             <motion.div variants={itemVariants} className="text-center py-12">
               <Loader2 className="animate-spin mx-auto mb-4 text-accent" size={32} />
               <p role="status" className="text-muted-foreground">
-                {t(loadingKind === "generating" ? "learn.generatingExercise" : "learn.loadingExercise")}
+                {t(
+                  loadingKind === "generating"
+                    ? "learn.generatingExercise"
+                    : "learn.loadingExercise",
+                )}
               </p>
             </motion.div>
           )}
@@ -954,9 +969,15 @@ function LearnInner() {
                       <CardTitle className="text-xs text-muted-foreground uppercase tracking-widest flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
                           {exercise.icon && (
-                            <ExerciseIcon name={exercise.icon} size={13} className="text-accent/70 shrink-0" />
+                            <ExerciseIcon
+                              name={exercise.icon}
+                              size={13}
+                              className="text-accent/70 shrink-0"
+                            />
                           )}
-                          {EXERCISE_TYPE_KEYS[exercise.type] ? t(EXERCISE_TYPE_KEYS[exercise.type]) : exercise.type.replace(/_/g, " ")}
+                          {EXERCISE_TYPE_KEYS[exercise.type]
+                            ? t(EXERCISE_TYPE_KEYS[exercise.type])
+                            : exercise.type.replace(/_/g, " ")}
                         </span>
                         <span className="flex items-center gap-2 normal-case font-normal">
                           {currentTopicName && (
@@ -965,41 +986,45 @@ function LearnInner() {
                               {currentTopicName}
                             </span>
                           )}
-                          {languageMode && exercise.wordMeanings && exercise.wordMeanings.length > 0 && (
-                            <div className="relative">
-                              <button
-                                onClick={() => setShowWordMenu((v) => !v)}
-                                title={t("learn.saveToVocabulary")}
-                                className="p-1 rounded hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                                disabled={!!savingWord}
-                              >
-                                {savingWord ? (
-                                  <Loader2 size={12} className="animate-spin" />
-                                ) : (
-                                  <Bookmark size={12} />
+                          {languageMode &&
+                            exercise.wordMeanings &&
+                            exercise.wordMeanings.length > 0 && (
+                              <div className="relative">
+                                <button
+                                  onClick={() => setShowWordMenu((v) => !v)}
+                                  title={t("learn.saveToVocabulary")}
+                                  className="p-1 rounded hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                                  disabled={!!savingWord}
+                                >
+                                  {savingWord ? (
+                                    <Loader2 size={12} className="animate-spin" />
+                                  ) : (
+                                    <Bookmark size={12} />
+                                  )}
+                                </button>
+                                {showWordMenu && (
+                                  <div className="absolute right-0 top-full mt-1 z-50 bg-card border border-border rounded-lg shadow-lg py-1 min-w-52">
+                                    <p className="px-3 pt-1 pb-1.5 text-[10px] text-muted-foreground border-b border-border mb-1">
+                                      {t("learn.saveToVocabulary")}
+                                    </p>
+                                    {exercise.wordMeanings.map((wm, i) => (
+                                      <button
+                                        key={i}
+                                        onClick={() => handleSaveWord(wm)}
+                                        className="w-full text-left px-3 py-2 text-xs hover:bg-secondary flex items-baseline gap-2"
+                                      >
+                                        <span className="font-medium text-foreground shrink-0">
+                                          {wm.infinitive || wm.word}
+                                        </span>
+                                        <span className="text-muted-foreground truncate">
+                                          {wm.meaning}
+                                        </span>
+                                      </button>
+                                    ))}
+                                  </div>
                                 )}
-                              </button>
-                              {showWordMenu && (
-                                <div className="absolute right-0 top-full mt-1 z-50 bg-card border border-border rounded-lg shadow-lg py-1 min-w-52">
-                                  <p className="px-3 pt-1 pb-1.5 text-[10px] text-muted-foreground border-b border-border mb-1">
-                                    {t("learn.saveToVocabulary")}
-                                  </p>
-                                  {exercise.wordMeanings.map((wm, i) => (
-                                    <button
-                                      key={i}
-                                      onClick={() => handleSaveWord(wm)}
-                                      className="w-full text-left px-3 py-2 text-xs hover:bg-secondary flex items-baseline gap-2"
-                                    >
-                                      <span className="font-medium text-foreground shrink-0">
-                                        {wm.infinitive || wm.word}
-                                      </span>
-                                      <span className="text-muted-foreground truncate">{wm.meaning}</span>
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
+                              </div>
+                            )}
                         </span>
                       </CardTitle>
                     </CardHeader>
@@ -1018,67 +1043,81 @@ function LearnInner() {
                       <ContentBlocks
                         blocks={exercise.blocks}
                         fallback={(() => {
-                        const lang = currentPath ? subjectNameOf(currentPath) : "";
-                        const langCode = toLangCode(lang);
-                        const displayText =
-                          exercise.type === "reading_comprehension"
-                            ? exercise.sourceText
-                            : (exercise.question ?? exercise.sentence ?? exercise.sourceText);
-                        const speakableText = displayText?.replace(/___/g, "");
-                        const handleTranslatePhrase = async () => {
-                          const cached = getCachedPhraseTranslation(displayText!, nativeLanguage);
-                          if (cached) { setPhraseTranslation(cached); return; }
-                          setPhraseTranslating(true);
-                          try {
-                            const res = await translateText({ text: displayText!, targetLanguage: nativeLanguage });
-                            setCachedPhraseTranslation(displayText!, nativeLanguage, res.translation);
-                            setPhraseTranslation(res.translation);
-                          } catch { /* silent */ } finally {
-                            setPhraseTranslating(false);
-                          }
-                        };
+                          const lang = currentPath ? subjectNameOf(currentPath) : "";
+                          const langCode = toLangCode(lang);
+                          const displayText =
+                            exercise.type === "reading_comprehension"
+                              ? exercise.sourceText
+                              : (exercise.question ?? exercise.sentence ?? exercise.sourceText);
+                          const speakableText = displayText?.replace(/___/g, "");
+                          const handleTranslatePhrase = async () => {
+                            const cached = getCachedPhraseTranslation(displayText!, nativeLanguage);
+                            if (cached) {
+                              setPhraseTranslation(cached);
+                              return;
+                            }
+                            setPhraseTranslating(true);
+                            try {
+                              const res = await translateText({
+                                text: displayText!,
+                                targetLanguage: nativeLanguage,
+                              });
+                              setCachedPhraseTranslation(
+                                displayText!,
+                                nativeLanguage,
+                                res.translation,
+                              );
+                              setPhraseTranslation(res.translation);
+                            } catch {
+                              /* silent */
+                            } finally {
+                              setPhraseTranslating(false);
+                            }
+                          };
 
-                        return (
-                          <>
-                            {displayText && (
-                              <div className="space-y-1.5">
-                                <div className="flex items-start gap-2">
-                                  <p className="flex-1 text-foreground font-medium text-lg leading-relaxed">
-                                    <ClickableText
-                                      text={displayText}
-                                      language={lang}
-                                      nativeLanguage={nativeLanguage}
-                                      wordMeanings={exercise.wordMeanings}
-                                    />
-                                  </p>
-                                  <div className="flex shrink-0 gap-0.5 mt-1">
-                                    {languageMode && speakableText && (
+                          return (
+                            <>
+                              {displayText && (
+                                <div className="space-y-1.5">
+                                  <div className="flex items-start gap-2">
+                                    <p className="flex-1 text-foreground font-medium text-lg leading-relaxed">
+                                      <ClickableText
+                                        text={displayText}
+                                        language={lang}
+                                        nativeLanguage={nativeLanguage}
+                                        wordMeanings={exercise.wordMeanings}
+                                      />
+                                    </p>
+                                    <div className="flex shrink-0 gap-0.5 mt-1">
+                                      {languageMode && speakableText && (
+                                        <button
+                                          onClick={() => speakText(speakableText, langCode)}
+                                          className="text-muted-foreground hover:text-foreground transition-colors rounded-lg p-1.5 hover:bg-secondary"
+                                          title={t("learn.listenToPhrase")}
+                                        >
+                                          <Volume2 size={16} />
+                                        </button>
+                                      )}
                                       <button
-                                        onClick={() => speakText(speakableText, langCode)}
-                                        className="text-muted-foreground hover:text-foreground transition-colors rounded-lg p-1.5 hover:bg-secondary"
-                                        title={t("learn.listenToPhrase")}
+                                        onClick={handleTranslatePhrase}
+                                        disabled={phraseTranslating}
+                                        className="text-muted-foreground hover:text-foreground transition-colors rounded-lg p-1.5 hover:bg-secondary disabled:opacity-50"
+                                        title={t("learn.translatePhrase")}
                                       >
-                                        <Volume2 size={16} />
+                                        <Languages size={16} />
                                       </button>
-                                    )}
-                                    <button
-                                      onClick={handleTranslatePhrase}
-                                      disabled={phraseTranslating}
-                                      className="text-muted-foreground hover:text-foreground transition-colors rounded-lg p-1.5 hover:bg-secondary disabled:opacity-50"
-                                      title={t("learn.translatePhrase")}
-                                    >
-                                      <Languages size={16} />
-                                    </button>
+                                    </div>
                                   </div>
+                                  {phraseTranslation && (
+                                    <p className="text-sm text-muted-foreground italic pl-0.5">
+                                      {phraseTranslation}
+                                    </p>
+                                  )}
                                 </div>
-                                {phraseTranslation && (
-                                  <p className="text-sm text-muted-foreground italic pl-0.5">{phraseTranslation}</p>
-                                )}
-                              </div>
-                            )}
-                          </>
-                        );
-                      })()}
+                              )}
+                            </>
+                          );
+                        })()}
                       />
 
                       {exercise.type === "reading_comprehension" && exercise.question && (
@@ -1099,9 +1138,10 @@ function LearnInner() {
                         />
                       )}
 
-
                       {exercise.hint && !submitted && !gaveUp && (
-                        <p className="text-xs text-muted-foreground">{t("learn.hintLabel", { hint: exercise.hint })}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {t("learn.hintLabel", { hint: exercise.hint })}
+                        </p>
                       )}
 
                       {!submitted && !gaveUp && (
@@ -1161,9 +1201,9 @@ function LearnInner() {
                               <span className="text-xs opacity-70 ml-auto">
                                 {t("learn.toUnlockNext", {
                                   count: Math.min(
-                                    (progress.topicStats[
+                                    progress.topicStats[
                                       `${progress.currentModuleIndex}-${progress.currentTopicIndex}`
-                                    ]?.correct ?? 1),
+                                    ]?.correct ?? 1,
                                     CORRECT_TO_ADVANCE,
                                   ),
                                   total: CORRECT_TO_ADVANCE,
@@ -1174,20 +1214,24 @@ function LearnInner() {
                           {/* The expected answer comes off the grading spec, so a
                               numeric or symbolic exercise shows what it actually
                               graded against rather than a legacy string field. */}
-                          {!verifying && !correct && (lastGrade?.expected || exercise.correctAnswer) && (
-                            <p className="text-sm">
-                              <span className="text-muted-foreground">{t("learn.answerLabel")}</span>
-                              {gradingSpec?.mode === "symbolic" ? (
-                                <span className="text-accent">
-                                  <Latex value={lastGrade?.expected ?? ""} />
+                          {!verifying &&
+                            !correct &&
+                            (lastGrade?.expected || exercise.correctAnswer) && (
+                              <p className="text-sm">
+                                <span className="text-muted-foreground">
+                                  {t("learn.answerLabel")}
                                 </span>
-                              ) : (
-                                <span className="text-accent">
-                                  {lastGrade?.expected ?? exercise.correctAnswer}
-                                </span>
-                              )}
-                            </p>
-                          )}
+                                {gradingSpec?.mode === "symbolic" ? (
+                                  <span className="text-accent">
+                                    <Latex value={lastGrade?.expected ?? ""} />
+                                  </span>
+                                ) : (
+                                  <span className="text-accent">
+                                    {lastGrade?.expected ?? exercise.correctAnswer}
+                                  </span>
+                                )}
+                              </p>
+                            )}
                           {!verifying && gradeNote && (
                             <p className="text-xs text-muted-foreground italic">{gradeNote}</p>
                           )}
@@ -1222,19 +1266,30 @@ function LearnInner() {
                         <div className="space-y-4">
                           {explaining && (
                             <div className="text-center py-6">
-                              <Loader2 className="animate-spin mx-auto mb-3 text-accent" size={22} />
-                              <p className="text-xs text-muted-foreground">{t("learn.generatingExplanation")}</p>
+                              <Loader2
+                                className="animate-spin mx-auto mb-3 text-accent"
+                                size={22}
+                              />
+                              <p className="text-xs text-muted-foreground">
+                                {t("learn.generatingExplanation")}
+                              </p>
                             </div>
                           )}
                           {detailedExpl && !explaining && (
                             <>
                               <div className="p-3 rounded-lg bg-accent/10">
-                                <p className="text-xs text-muted-foreground mb-1">{t("learn.correctAnswerLabel")}</p>
-                                <p className="text-accent font-medium">{detailedExpl.correctAnswer}</p>
+                                <p className="text-xs text-muted-foreground mb-1">
+                                  {t("learn.correctAnswerLabel")}
+                                </p>
+                                <p className="text-accent font-medium">
+                                  {detailedExpl.correctAnswer}
+                                </p>
                               </div>
                               {detailedExpl.keyPoints.length > 0 && (
                                 <div>
-                                  <p className="text-xs text-muted-foreground mb-2">{t("learn.keyPoints")}</p>
+                                  <p className="text-xs text-muted-foreground mb-2">
+                                    {t("learn.keyPoints")}
+                                  </p>
                                   <ul className="space-y-1.5">
                                     {detailedExpl.keyPoints.map((pt, i) => (
                                       <li key={i} className="flex items-start gap-2 text-sm">
@@ -1245,15 +1300,23 @@ function LearnInner() {
                                   </ul>
                                 </div>
                               )}
-                              <p className="text-sm text-muted-foreground">{detailedExpl.explanation}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {detailedExpl.explanation}
+                              </p>
                               {detailedExpl.example && (
                                 <div className="p-3 rounded-lg bg-secondary">
-                                  <p className="text-xs text-muted-foreground mb-1">{t("learn.example")}</p>
+                                  <p className="text-xs text-muted-foreground mb-1">
+                                    {t("learn.example")}
+                                  </p>
                                   <p className="text-sm text-foreground">{detailedExpl.example}</p>
                                 </div>
                               )}
                               <div className="flex gap-2">
-                                <Button onClick={fetchExercise} variant="outline" className="flex-1 gap-2">
+                                <Button
+                                  onClick={fetchExercise}
+                                  variant="outline"
+                                  className="flex-1 gap-2"
+                                >
                                   <RefreshCw size={14} />
                                   {t("learn.continue")}
                                 </Button>

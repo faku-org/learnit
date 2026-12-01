@@ -112,7 +112,10 @@ export function SourceExcerpt({ refData }: { refData: SourceRef }) {
             })}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-amber-500/90" title={t("blocks.unverifiedHint")}>
+          <span
+            className="inline-flex items-center gap-1 text-amber-500/90"
+            title={t("blocks.unverifiedHint")}
+          >
             <ShieldAlert size={10} />
             {t("blocks.unverified")}
           </span>

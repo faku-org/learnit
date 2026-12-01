@@ -25,7 +25,9 @@ async function main(): Promise<void> {
   console.log(`  users scanned        ${String(users.length).padStart(6)}`);
   console.log(`  to give a handle     ${String(pending.length).padStart(6)}`);
   console.log(`  already done         ${String(users.length - pending.length).padStart(6)}`);
-  console.log(`  email encryption     ${encrypts ? "on" : "OFF (plaintext email stays; set LEARNIT_SECRET_KEY)"}`);
+  console.log(
+    `  email encryption     ${encrypts ? "on" : "OFF (plaintext email stays; set LEARNIT_SECRET_KEY)"}`,
+  );
 
   if (APPLY) {
     // One at a time on purpose: each handle is checked against the ones already given out.

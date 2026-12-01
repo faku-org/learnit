@@ -139,10 +139,9 @@ export function createMongoStore(getDb: () => Promise<Pick<Db, "collection">>): 
     },
 
     async consumeRecoveryCode(userId, codeHash, usedAt) {
-      const result = await (await recovery()).updateOne(
-        { userId, codeHash, usedAt: null },
-        { $set: { usedAt } },
-      );
+      const result = await (
+        await recovery()
+      ).updateOne({ userId, codeHash, usedAt: null }, { $set: { usedAt } });
       return result.modifiedCount === 1;
     },
 
@@ -155,13 +154,21 @@ export function createMongoStore(getDb: () => Promise<Pick<Db, "collection">>): 
 /** Indexes the module relies on. Idempotent; called once at start. */
 export async function ensureAccountIndexes(db: Pick<Db, "collection">): Promise<void> {
   const users = db.collection(COLLECTIONS.users);
-  await users.createIndex({ handle: 1 }, { unique: true, partialFilterExpression: { handle: { $type: "string" } } });
-  await users.createIndex({ googleId: 1 }, { unique: true, partialFilterExpression: { googleId: { $type: "string" } } });
+  await users.createIndex(
+    { handle: 1 },
+    { unique: true, partialFilterExpression: { handle: { $type: "string" } } },
+  );
+  await users.createIndex(
+    { googleId: 1 },
+    { unique: true, partialFilterExpression: { googleId: { $type: "string" } } },
+  );
 
   const sessions = db.collection(COLLECTIONS.sessions);
   await sessions.createIndex({ tokenHash: 1 }, { unique: true });
   await sessions.createIndex({ userId: 1 });
   await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-  await db.collection(COLLECTIONS.recovery).createIndex({ userId: 1, codeHash: 1 }, { unique: true });
+  await db
+    .collection(COLLECTIONS.recovery)
+    .createIndex({ userId: 1, codeHash: 1 }, { unique: true });
 }

@@ -243,7 +243,11 @@ export function useRealtimeVoice() {
   );
 
   const fullUserTranscript = useCallback(
-    () => turnsRef.current.filter((t) => t.role === "user").map((t) => t.text).join(" "),
+    () =>
+      turnsRef.current
+        .filter((t) => t.role === "user")
+        .map((t) => t.text)
+        .join(" "),
     [],
   );
 

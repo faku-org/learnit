@@ -34,12 +34,17 @@ export function forUser(db: Pick<Db, "collection">, userId: string) {
   const of = (name: UserCollection) => {
     const col = db.collection(name);
     return {
-      find: (filter: Filter<Document> = {}, options?: FindOptions) => col.find(scope(filter), options),
-      findOne: (filter: Filter<Document> = {}, options?: FindOptions) => col.findOne(scope(filter), options),
+      find: (filter: Filter<Document> = {}, options?: FindOptions) =>
+        col.find(scope(filter), options),
+      findOne: (filter: Filter<Document> = {}, options?: FindOptions) =>
+        col.findOne(scope(filter), options),
       countDocuments: (filter: Filter<Document> = {}) => col.countDocuments(scope(filter)),
       insertOne: (doc: Document) => col.insertOne({ ...doc, userId }),
-      updateOne: (filter: Filter<Document>, update: UpdateFilter<Document>, options?: UpdateOptions) =>
-        col.updateOne(scope(filter), update, options),
+      updateOne: (
+        filter: Filter<Document>,
+        update: UpdateFilter<Document>,
+        options?: UpdateOptions,
+      ) => col.updateOne(scope(filter), update, options),
       updateMany: (filter: Filter<Document>, update: UpdateFilter<Document>) =>
         col.updateMany(scope(filter), update),
       deleteOne: (filter: Filter<Document>) => col.deleteOne(scope(filter)),
@@ -52,7 +57,9 @@ export function forUser(db: Pick<Db, "collection">, userId: string) {
     /** Every row the user owns, in every user collection. Account deletion is real deletion (ADR 0002). */
     async deleteEverything(): Promise<Record<UserCollection, number>> {
       const results = await Promise.all(
-        USER_COLLECTIONS.map(async (name) => [name, (await of(name).deleteMany()).deletedCount ?? 0] as const),
+        USER_COLLECTIONS.map(
+          async (name) => [name, (await of(name).deleteMany()).deletedCount ?? 0] as const,
+        ),
       );
       return Object.fromEntries(results) as Record<UserCollection, number>;
     },

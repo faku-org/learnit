@@ -71,7 +71,11 @@ describe("SettingsPage", () => {
     server.use(
       http.post("http://localhost/api/preferences", async ({ request }) => {
         activeSet = (await request.json()) as unknown;
-        return HttpResponse.json({ activePathId: "p2", nativeLanguage: "english", difficultyBias: 0 });
+        return HttpResponse.json({
+          activePathId: "p2",
+          nativeLanguage: "english",
+          difficultyBias: 0,
+        });
       }),
     );
     const user = userEvent.setup();
@@ -90,7 +94,11 @@ describe("SettingsPage", () => {
     server.use(
       http.post("http://localhost/api/preferences", async ({ request }) => {
         langSet = (await request.json()) as unknown;
-        return HttpResponse.json({ activePathId: "p1", nativeLanguage: "spanish", difficultyBias: 0 });
+        return HttpResponse.json({
+          activePathId: "p1",
+          nativeLanguage: "spanish",
+          difficultyBias: 0,
+        });
       }),
     );
     const user = userEvent.setup();
@@ -112,7 +120,9 @@ describe("SettingsPage", () => {
     const card = screen.getByText("Talk to locals").closest(".rounded-xl") as HTMLElement;
     await user.click(within(card).getByTitle("Delete path"));
 
-    await waitFor(() => expect(screen.queryByText("Talk to locals")).not.toBeInTheDocument(), { timeout: 15000 });
+    await waitFor(() => expect(screen.queryByText("Talk to locals")).not.toBeInTheDocument(), {
+      timeout: 15000,
+    });
     expect(screen.getByText("Economics")).toBeInTheDocument();
   });
 });

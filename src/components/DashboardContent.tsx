@@ -3,7 +3,12 @@ import { motion } from "motion/react";
 import { Flame, ArrowRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { getStreak, getCurrentPath, getStatsOverview, type StatsOverview as Overview } from "@/lib/api";
+import {
+  getStreak,
+  getCurrentPath,
+  getStatsOverview,
+  type StatsOverview as Overview,
+} from "@/lib/api";
 import { AuthGuard } from "@/components/AuthGuard";
 import { subjectNameOf } from "@/lib/domains";
 import { StatsOverview } from "@/components/StatsOverview";
@@ -40,7 +45,9 @@ function DashboardInner() {
     getCurrentPath()
       .then((data) => setPath(data as unknown as Path))
       .catch(() => {});
-    getStatsOverview().then(setStats).catch(() => {});
+    getStatsOverview()
+      .then(setStats)
+      .catch(() => {});
   }, []);
 
   return (

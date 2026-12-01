@@ -1,6 +1,16 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Mic, MicOff, Volume2, RefreshCw, Check, X, Sparkles, MessagesSquare, Loader2 } from "lucide-react";
+import {
+  Mic,
+  MicOff,
+  Volume2,
+  RefreshCw,
+  Check,
+  X,
+  Sparkles,
+  MessagesSquare,
+  Loader2,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AuthGuard } from "@/components/AuthGuard";
@@ -21,9 +31,22 @@ import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
 
 const LANGUAGES = [
-  "japanese", "chinese", "korean", "spanish", "french", "german", "italian",
-  "portuguese", "russian", "arabic", "hindi", "dutch", "swedish", "polish",
-  "turkish", "english",
+  "japanese",
+  "chinese",
+  "korean",
+  "spanish",
+  "french",
+  "german",
+  "italian",
+  "portuguese",
+  "russian",
+  "arabic",
+  "hindi",
+  "dutch",
+  "swedish",
+  "polish",
+  "turkish",
+  "english",
 ] as const;
 type Language = (typeof LANGUAGES)[number];
 
@@ -157,12 +180,26 @@ type PathContext = { language: string; level: string; topic: string } | null;
 // dutch/swedish/polish aren't in xAI's officially supported list, so they're
 // left out here and the session falls back to automatic language detection.
 const XAI_LANGUAGE_HINTS: Partial<Record<Language, string>> = {
-  japanese: "ja", chinese: "zh", korean: "ko", spanish: "es-ES", french: "fr",
-  german: "de", italian: "it", portuguese: "pt-BR", russian: "ru", arabic: "ar-SA",
-  hindi: "hi", turkish: "tr", english: "en",
+  japanese: "ja",
+  chinese: "zh",
+  korean: "ko",
+  spanish: "es-ES",
+  french: "fr",
+  german: "de",
+  italian: "it",
+  portuguese: "pt-BR",
+  russian: "ru",
+  arabic: "ar-SA",
+  hindi: "hi",
+  turkish: "tr",
+  english: "en",
 };
 
-function buildScenarioInstructions(scenario: SpeakScenario, language: string, nativeLanguage: string): string {
+function buildScenarioInstructions(
+  scenario: SpeakScenario,
+  language: string,
+  nativeLanguage: string,
+): string {
   return `You are a friendly conversation partner helping a student practice speaking ${language} out loud.
 
 Scenario: ${scenario.situation}
@@ -219,38 +256,43 @@ function SpeakInner() {
 
   // Load active-path context once so Scenario mode can be tailored to it.
   useEffect(() => {
-    Promise.allSettled([getCurrentPath(), getPreferences()]).then(async ([pathResult, prefsResult]) => {
-      if (prefsResult.status === "fulfilled") setNativeLanguage(prefsResult.value.nativeLanguage);
-      if (pathResult.status !== "fulfilled") return;
-      const path = pathResult.value as unknown as {
-        _id: string;
-        language: string;
-        startingLevel?: string;
-        modules: PathModule[];
-      };
-      const langKey = path.language?.toLowerCase() as Language;
-      if (LANGUAGES.includes(langKey)) setLanguage(langKey);
+    Promise.allSettled([getCurrentPath(), getPreferences()]).then(
+      async ([pathResult, prefsResult]) => {
+        if (prefsResult.status === "fulfilled") setNativeLanguage(prefsResult.value.nativeLanguage);
+        if (pathResult.status !== "fulfilled") return;
+        const path = pathResult.value as unknown as {
+          _id: string;
+          language: string;
+          startingLevel?: string;
+          modules: PathModule[];
+        };
+        const langKey = path.language?.toLowerCase() as Language;
+        if (LANGUAGES.includes(langKey)) setLanguage(langKey);
 
-      const progress = await getProgress(path._id).catch(() => null);
-      const topic =
-        progress &&
-        path.modules[progress.currentModuleIndex]?.topics?.[progress.currentTopicIndex]?.name;
+        const progress = await getProgress(path._id).catch(() => null);
+        const topic =
+          progress &&
+          path.modules[progress.currentModuleIndex]?.topics?.[progress.currentTopicIndex]?.name;
 
-      setPathContext({
-        language: path.language,
-        level: (path.startingLevel ?? "beginner").replace(/_/g, " "),
-        topic: topic ?? "everyday conversation",
-      });
-    });
+        setPathContext({
+          language: path.language,
+          level: (path.startingLevel ?? "beginner").replace(/_/g, " "),
+          topic: topic ?? "everyday conversation",
+        });
+      },
+    );
   }, []);
 
-  const pickRandomPhrase = useCallback((lang: Language = language) => {
-    const phrases = SAMPLE_PHRASES[lang] ?? SAMPLE_PHRASES.japanese;
-    setPhrase(phrases[Math.floor(Math.random() * phrases.length)]);
-    setRepeatTranscript("");
-    setRepeatFeedback(null);
-    setRepeatPhase("idle");
-  }, [language]);
+  const pickRandomPhrase = useCallback(
+    (lang: Language = language) => {
+      const phrases = SAMPLE_PHRASES[lang] ?? SAMPLE_PHRASES.japanese;
+      setPhrase(phrases[Math.floor(Math.random() * phrases.length)]);
+      setRepeatTranscript("");
+      setRepeatFeedback(null);
+      setRepeatPhase("idle");
+    },
+    [language],
+  );
 
   const switchLanguage = (lang: Language) => {
     setLanguage(lang);
@@ -294,7 +336,9 @@ function SpeakInner() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const { mime, ext } = pickRecorderMime();
       const filename = `speech.${ext}`;
-      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const recorder = mime
+        ? new MediaRecorder(stream, { mimeType: mime })
+        : new MediaRecorder(stream);
       chunksRef.current = [];
       interimBusyRef.current = false;
       setInterimTranscript("");
@@ -515,7 +559,10 @@ function SpeakInner() {
                       size="lg"
                       className="gap-2"
                     >
-                      <Volume2 size={18} className={isSpeaking ? "text-accent animate-pulse" : ""} />
+                      <Volume2
+                        size={18}
+                        className={isSpeaking ? "text-accent animate-pulse" : ""}
+                      />
                       {isSpeaking ? t("speak.speaking") : t("common.listen")}
                     </Button>
                   </div>
@@ -545,7 +592,7 @@ function SpeakInner() {
               </button>
               <p className="text-xs text-muted-foreground">
                 {isRecording
-                  ? (interimTranscript || t("speak.listening"))
+                  ? interimTranscript || t("speak.listening")
                   : repeatPhase === "transcribing"
                     ? t("speak.transcribing")
                     : t("speak.tapToRepeat")}
@@ -553,7 +600,11 @@ function SpeakInner() {
             </motion.div>
 
             {repeatPhase === "result" && (
-              <motion.div variants={itemVariants} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.div
+                variants={itemVariants}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
                 <Card>
                   <CardContent className="space-y-3 pt-6">
                     <div
@@ -573,7 +624,9 @@ function SpeakInner() {
                     <div className="space-y-2 text-sm">
                       <div>
                         <span className="text-muted-foreground">{t("speak.youSaid")}</span>
-                        <span className="text-foreground">{repeatTranscript || t("speak.nothingHeard")}</span>
+                        <span className="text-foreground">
+                          {repeatTranscript || t("speak.nothingHeard")}
+                        </span>
                       </div>
                       <div>
                         <span className="text-muted-foreground">{t("speak.expected")}</span>
@@ -582,11 +635,21 @@ function SpeakInner() {
                     </div>
 
                     <div className="flex gap-2">
-                      <Button onClick={() => speak(phrase.text)} variant="outline" size="sm" className="gap-1">
+                      <Button
+                        onClick={() => speak(phrase.text)}
+                        variant="outline"
+                        size="sm"
+                        className="gap-1"
+                      >
                         <Volume2 size={14} />
                         {t("speak.listenAgain")}
                       </Button>
-                      <Button onClick={() => pickRandomPhrase()} variant="outline" size="sm" className="gap-1">
+                      <Button
+                        onClick={() => pickRandomPhrase()}
+                        variant="outline"
+                        size="sm"
+                        className="gap-1"
+                      >
                         <RefreshCw size={14} />
                         {t("speak.newPhrase")}
                       </Button>
@@ -661,7 +724,10 @@ function SpeakInner() {
                           size="sm"
                           className="gap-1.5"
                         >
-                          <Volume2 size={14} className={isSpeaking ? "text-accent animate-pulse" : ""} />
+                          <Volume2
+                            size={14}
+                            className={isSpeaking ? "text-accent animate-pulse" : ""}
+                          />
                           {t("speak.hearExample")}
                         </Button>
                       </div>
@@ -674,7 +740,10 @@ function SpeakInner() {
                     <Card>
                       <CardContent className="space-y-2 pt-6 max-h-72 overflow-y-auto">
                         {voice.turns.map((t) => (
-                          <div key={t.id} className={t.role === "user" ? "text-right" : "text-left"}>
+                          <div
+                            key={t.id}
+                            className={t.role === "user" ? "text-right" : "text-left"}
+                          >
                             <span
                               className={[
                                 "inline-block px-3 py-1.5 rounded-lg text-sm max-w-[85%]",
@@ -719,7 +788,12 @@ function SpeakInner() {
                   ) : voice.status === "error" ? (
                     <>
                       <p className="text-sm text-muted-foreground">{t("speak.connectFailed")}</p>
-                      <Button onClick={handleStartConversation} variant="outline" size="sm" className="gap-1">
+                      <Button
+                        onClick={handleStartConversation}
+                        variant="outline"
+                        size="sm"
+                        className="gap-1"
+                      >
                         <RefreshCw size={14} />
                         {t("speak.retry")}
                       </Button>
@@ -736,20 +810,28 @@ function SpeakInner() {
                         <Mic size={28} />
                       </button>
                       <p className="text-xs text-muted-foreground">
-                        {t("speak.tapToStartConversation", { language: pathContext?.language ?? language })}
+                        {t("speak.tapToStartConversation", {
+                          language: pathContext?.language ?? language,
+                        })}
                       </p>
                     </>
                   ) : null}
                 </motion.div>
 
                 {grade && voice.status === "idle" && !gradingLoading && (
-                  <motion.div variants={itemVariants} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                  <motion.div
+                    variants={itemVariants}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
                     <Card>
                       <CardContent className="space-y-3 pt-6">
                         <div
                           className={[
                             "flex items-center gap-2 p-3 rounded-lg",
-                            grade.correct ? "bg-accent/10 text-accent" : "bg-red-500/10 text-red-400",
+                            grade.correct
+                              ? "bg-accent/10 text-accent"
+                              : "bg-red-500/10 text-red-400",
                           ].join(" ")}
                         >
                           {grade.correct ? <Check size={16} /> : <X size={16} />}
@@ -775,7 +857,12 @@ function SpeakInner() {
                               {t("common.listen")}
                             </Button>
                           )}
-                          <Button onClick={loadScenario} variant="outline" size="sm" className="gap-1">
+                          <Button
+                            onClick={loadScenario}
+                            variant="outline"
+                            size="sm"
+                            className="gap-1"
+                          >
                             <RefreshCw size={14} />
                             {t("speak.newScenario")}
                           </Button>

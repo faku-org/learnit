@@ -141,7 +141,10 @@ export function buildCalibrationStagePrompt({
   const pool = CALIBRATION_TOPICS[probeLevel];
   const used = new Set(usedTopics);
   const available = pool.filter((t) => !used.has(t));
-  const chosen = sample(available.length >= CALIBRATION_STAGE_SIZE ? available : pool, CALIBRATION_STAGE_SIZE);
+  const chosen = sample(
+    available.length >= CALIBRATION_STAGE_SIZE ? available : pool,
+    CALIBRATION_STAGE_SIZE,
+  );
   const topicList = chosen.map((t, i) => `${i + 1}. ${t}`).join("\n");
 
   const exclusion =
@@ -385,9 +388,7 @@ export function buildExplainPrompt(
   const type = exercise.type as string;
   const correctAnswer =
     type === "multiple_choice"
-      ? (exercise.options as string[])?.[
-          (exercise.correctIndex as number) ?? 0
-        ]
+      ? (exercise.options as string[])?.[(exercise.correctIndex as number) ?? 0]
       : exercise.correctAnswer;
 
   const lines: string[] = [

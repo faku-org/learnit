@@ -47,7 +47,11 @@ function stripBoilerplate(raw: string): string {
 const MAX_DOWNLOAD = 2_000_000;
 
 export function createGutenbergProvider(): SourceProvider {
-  const build = (book: GutendexBook, claim: SourceClaim, excerpt: string | null): SourceCandidate => ({
+  const build = (
+    book: GutendexBook,
+    claim: SourceClaim,
+    excerpt: string | null,
+  ): SourceCandidate => ({
     provider: "gutenberg",
     externalId: String(book.id),
     author: book.authors[0]?.name ?? claim.author ?? "",

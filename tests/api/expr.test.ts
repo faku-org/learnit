@@ -12,7 +12,8 @@ describe("parseExpr", () => {
 
   test("applies operator precedence to * over +", () => {
     expect(parseExpr("1 + 2 * 3")).toEqual({
-      k: "bin", op: "+",
+      k: "bin",
+      op: "+",
       a: { k: "num", v: 1 },
       b: { k: "bin", op: "*", a: { k: "num", v: 2 }, b: { k: "num", v: 3 } },
     });

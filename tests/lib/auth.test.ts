@@ -41,7 +41,11 @@ describe("loadSession", () => {
   });
 
   test("a 401 means signed out", async () => {
-    server.use(http.get("http://localhost/api/me", () => HttpResponse.json({ error: "Unauthorized" }, { status: 401 })));
+    server.use(
+      http.get("http://localhost/api/me", () =>
+        HttpResponse.json({ error: "Unauthorized" }, { status: 401 }),
+      ),
+    );
     expect(await loadSession()).toBeNull();
     expect(isAuthenticated()).toBe(false);
   });

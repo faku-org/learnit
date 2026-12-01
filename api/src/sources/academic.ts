@@ -81,7 +81,11 @@ function titlesAgree(claimed: string | undefined, found: string): boolean {
   if (!claimed) return false;
   const words = (s: string) =>
     new Set(
-      s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3),
+      s
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length > 3),
     );
   const a = words(claimed);
   const b = words(found);
@@ -136,7 +140,10 @@ type OpenAlexWork = {
   display_name?: string | null;
   publication_year?: number | null;
   authorships?: { author?: { display_name?: string } }[];
-  primary_location?: { source?: { display_name?: string } | null; landing_page_url?: string | null } | null;
+  primary_location?: {
+    source?: { display_name?: string } | null;
+    landing_page_url?: string | null;
+  } | null;
   license?: string | null;
 };
 

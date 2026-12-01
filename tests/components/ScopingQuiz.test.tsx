@@ -42,20 +42,26 @@ describe("ScopingQuiz", () => {
   test("submitting assembles the refined objective from answers", async () => {
     const user = userEvent.setup();
     let resolved = "";
-    render(<ScopingQuiz report={broadReport} onResolve={(o) => (resolved = o)} onSkip={() => {}} />);
+    render(
+      <ScopingQuiz report={broadReport} onResolve={(o) => (resolved = o)} onSkip={() => {}} />,
+    );
 
     const continueBtn = screen.getByRole("button", { name: /Continue/ });
     expect(continueBtn).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Conversation" }));
     await user.click(continueBtn);
 
-    expect(resolved).toBe("Communicate in everyday situations. What focus are you after? Conversation");
+    expect(resolved).toBe(
+      "Communicate in everyday situations. What focus are you after? Conversation",
+    );
   });
 
   test("free text overrides a chosen option", async () => {
     const user = userEvent.setup();
     let resolved = "";
-    render(<ScopingQuiz report={broadReport} onResolve={(o) => (resolved = o)} onSkip={() => {}} />);
+    render(
+      <ScopingQuiz report={broadReport} onResolve={(o) => (resolved = o)} onSkip={() => {}} />,
+    );
     await user.click(screen.getByRole("button", { name: "Conversation" }));
     await user.type(screen.getByPlaceholderText("Or describe it yourself"), "Business German");
     await user.click(screen.getByRole("button", { name: /Continue/ }));
@@ -65,7 +71,9 @@ describe("ScopingQuiz", () => {
   test("skip keeps the goal as written", async () => {
     const user = userEvent.setup();
     let skipped = false;
-    render(<ScopingQuiz report={broadReport} onResolve={() => {}} onSkip={() => (skipped = true)} />);
+    render(
+      <ScopingQuiz report={broadReport} onResolve={() => {}} onSkip={() => (skipped = true)} />,
+    );
     await user.click(screen.getByRole("button", { name: /Keep as is/ }));
     expect(skipped).toBe(true);
   });

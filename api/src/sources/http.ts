@@ -53,7 +53,10 @@ export async function getText(url: string, opts: FetchOptions = {}): Promise<str
 export async function getJSON<T>(url: string, opts: FetchOptions = {}): Promise<T | null> {
   const response = await fetchWithTimeout(url, { accept: "application/json", ...opts });
   if (!response) return null;
-  return response.json().then((v) => v as T).catch(() => null);
+  return response
+    .json()
+    .then((v) => v as T)
+    .catch(() => null);
 }
 
 // ── Text extraction ───────────────────────────────────────────────────────────
@@ -86,16 +89,24 @@ export function htmlToText(html: string): string {
 
 /** Plain text from a TEI or Atom XML fragment. */
 export function xmlToText(xml: string): string {
-  const withBreaks = xml
-    .replace(/<\/(p|l|div|lg|ab|seg)\s*>/gi, "\n")
-    .replace(/<[^>]+>/g, " ");
+  const withBreaks = xml.replace(/<\/(p|l|div|lg|ab|seg)\s*>/gi, "\n").replace(/<[^>]+>/g, " ");
   return normalizeWhitespace(decodeEntities(withBreaks));
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
-  mdash: "—", ndash: "–", hellip: "…", lsquo: "‘", rsquo: "’",
-  ldquo: "“", rdquo: "”",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  mdash: "—",
+  ndash: "–",
+  hellip: "…",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
 };
 
 export function decodeEntities(text: string): string {
@@ -120,13 +131,15 @@ function safeCodePoint(code: number): string {
  * every newline run becomes one newline.
  */
 export function normalizeWhitespace(text: string): string {
-  return text
-    .replace(/\r\n?/g, "\n")
-    .replace(/[ \t\u00a0]+/g, " ")
-    // Trim each line without touching the blank lines between them.
-    .replace(/ *\n */g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return (
+    text
+      .replace(/\r\n?/g, "\n")
+      .replace(/[ \t\u00a0]+/g, " ")
+      // Trim each line without touching the blank lines between them.
+      .replace(/ *\n */g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
 }
 
 /** The first XML element's text content, by tag name. */

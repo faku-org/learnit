@@ -128,7 +128,9 @@ async function main(): Promise<void> {
   }
 
   if (!APPLY) {
-    console.log(`\nDry run. Re-run with --apply to write ${paths.planned + exercises.planned} updates.\n`);
+    console.log(
+      `\nDry run. Re-run with --apply to write ${paths.planned + exercises.planned} updates.\n`,
+    );
     await disconnectDB();
     return;
   }
@@ -145,7 +147,9 @@ async function main(): Promise<void> {
   await db.collection("exercises").createIndex({ taxonomyLeaf: 1, type: 1 });
   await db.collection("calibration_blueprints").createIndex({ taxonomyLeaf: 1 }, { unique: true });
 
-  console.log(`\nApplied ${pathUpdates.length + exerciseUpdates.length} updates and ensured indexes.\n`);
+  console.log(
+    `\nApplied ${pathUpdates.length + exerciseUpdates.length} updates and ensured indexes.\n`,
+  );
   await disconnectDB();
 }
 

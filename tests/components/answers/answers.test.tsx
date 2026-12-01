@@ -4,11 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import "@/lib/i18n";
 import type { GradingSpec, StudentAnswer } from "@shared/grading";
-import {
-  AnswerArea,
-  initialAnswerFor,
-  isAnswerComplete,
-} from "@/components/answers/AnswerArea";
+import { AnswerArea, initialAnswerFor, isAnswerComplete } from "@/components/answers/AnswerArea";
 
 afterEach(() => cleanup());
 
@@ -43,7 +39,10 @@ function Harness({
 
 describe("initialAnswerFor", () => {
   test("returns the empty answer for every mode", () => {
-    expect(initialAnswerFor({ mode: "choice", correctIndex: 0 })).toEqual({ kind: "choice", index: null });
+    expect(initialAnswerFor({ mode: "choice", correctIndex: 0 })).toEqual({
+      kind: "choice",
+      index: null,
+    });
     expect(initialAnswerFor({ mode: "set", pairs: [] })).toEqual({ kind: "set", selections: {} });
     expect(initialAnswerFor({ mode: "order", items: [] })).toEqual({ kind: "order", items: [] });
     expect(initialAnswerFor({ mode: "exact", answer: "x" })).toEqual({ kind: "text", value: "" });
@@ -59,7 +58,13 @@ describe("isAnswerComplete", () => {
   });
 
   test("a set needs every pair matched", () => {
-    const spec: GradingSpec = { mode: "set", pairs: [{ left: "a", right: "1" }, { left: "b", right: "2" }] };
+    const spec: GradingSpec = {
+      mode: "set",
+      pairs: [
+        { left: "a", right: "1" },
+        { left: "b", right: "2" },
+      ],
+    };
     expect(isAnswerComplete(spec, { kind: "set", selections: { a: "1" } })).toBe(false);
     expect(isAnswerComplete(spec, { kind: "set", selections: { a: "1", b: "2" } })).toBe(true);
     expect(isAnswerComplete(spec, { kind: "set", selections: {} })).toBe(false);
@@ -82,20 +87,53 @@ describe("isAnswerComplete", () => {
 describe("AnswerArea dispatches by mode", () => {
   test("renders the choice buttons for choice mode", () => {
     const spec: GradingSpec = { mode: "choice", correctIndex: 0 };
-    render(<AnswerArea spec={spec} value={{ kind: "choice", index: null }} onChange={() => {}} onSubmit={() => {}} submitted={false} correct={false} options={["a", "b"]} taxonomy={[]} />);
+    render(
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "choice", index: null }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+        submitted={false}
+        correct={false}
+        options={["a", "b"]}
+        taxonomy={[]}
+      />,
+    );
     expect(screen.getByRole("button", { name: "a" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "b" })).toBeInTheDocument();
   });
 
   test("renders a unit hint for numeric mode", () => {
     const spec: GradingSpec = { mode: "numeric", value: 9.81, unit: "m/s" };
-    render(<AnswerArea spec={spec} value={{ kind: "text", value: "" }} onChange={() => {}} onSubmit={() => {}} submitted={false} correct={false} options={[]} taxonomy={[]} />);
+    render(
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "text", value: "" }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+        submitted={false}
+        correct={false}
+        options={[]}
+        taxonomy={[]}
+      />,
+    );
     expect(screen.getByText("m/s")).toBeInTheDocument();
   });
 
   test("renders a textarea for rubric mode", () => {
     const spec: GradingSpec = { mode: "rubric", modelAnswer: "x", criteria: [], passScore: 0.6 };
-    render(<AnswerArea spec={spec} value={{ kind: "text", value: "" }} onChange={() => {}} onSubmit={() => {}} submitted={false} correct={false} options={[]} taxonomy={[]} />);
+    render(
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "text", value: "" }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+        submitted={false}
+        correct={false}
+        options={[]}
+        taxonomy={[]}
+      />,
+    );
     expect(screen.getByRole("textbox").tagName).toBe("TEXTAREA");
   });
 });
@@ -104,7 +142,13 @@ describe("ChoiceAnswer", () => {
   test("clicking an option emits that index", async () => {
     const user = userEvent.setup();
     const seen: StudentAnswer[] = [];
-    render(<Harness spec={{ mode: "choice", correctIndex: 2 }} options={["A", "B", "C"]} report={(a) => seen.push(a)} />);
+    render(
+      <Harness
+        spec={{ mode: "choice", correctIndex: 2 }}
+        options={["A", "B", "C"]}
+        report={(a) => seen.push(a)}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "B" }));
     expect(seen.at(-1)).toEqual({ kind: "choice", index: 1 });
   });
@@ -112,9 +156,31 @@ describe("ChoiceAnswer", () => {
   test("options are disabled after submit", async () => {
     const user = userEvent.setup();
     const spec: GradingSpec = { mode: "choice", correctIndex: 0 };
-    const { rerender } = render(<AnswerArea spec={spec} value={{ kind: "choice", index: null }} onChange={() => {}} onSubmit={() => {}} submitted={false} correct={false} options={["A"]} taxonomy={[]} />);
+    const { rerender } = render(
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "choice", index: null }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+        submitted={false}
+        correct={false}
+        options={["A"]}
+        taxonomy={[]}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "A" }));
-    rerender(<AnswerArea spec={spec} value={{ kind: "choice", index: 0 }} onChange={() => {}} onSubmit={() => {}} submitted correct={false} options={["A"]} taxonomy={[]} />);
+    rerender(
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "choice", index: 0 }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+        submitted
+        correct={false}
+        options={["A"]}
+        taxonomy={[]}
+      />,
+    );
     expect(screen.getByRole("button", { name: "A" })).toBeDisabled();
   });
 });
@@ -133,12 +199,30 @@ describe("TextAnswer", () => {
     let submitted = 0;
     const spec: GradingSpec = { mode: "exact", answer: "x" };
     const { rerender } = render(
-      <AnswerArea spec={spec} value={{ kind: "text", value: "" }} onChange={() => {}} onSubmit={() => submitted++} submitted={false} correct={false} options={[]} taxonomy={[]} />,
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "text", value: "" }}
+        onChange={() => {}}
+        onSubmit={() => submitted++}
+        submitted={false}
+        correct={false}
+        options={[]}
+        taxonomy={[]}
+      />,
     );
     await user.keyboard("{Enter}");
     expect(submitted).toBe(0);
     rerender(
-      <AnswerArea spec={spec} value={{ kind: "text", value: "Haus" }} onChange={() => {}} onSubmit={() => submitted++} submitted={false} correct={false} options={[]} taxonomy={[]} />,
+      <AnswerArea
+        spec={spec}
+        value={{ kind: "text", value: "Haus" }}
+        onChange={() => {}}
+        onSubmit={() => submitted++}
+        submitted={false}
+        correct={false}
+        options={[]}
+        taxonomy={[]}
+      />,
     );
     await user.click(screen.getByRole("textbox"));
     await user.keyboard("{Enter}");
@@ -147,7 +231,16 @@ describe("TextAnswer", () => {
 
   test("shows a unit hint next to the input", async () => {
     render(
-      <AnswerArea spec={{ mode: "numeric", value: 9.81, unit: "m/s2" }} value={{ kind: "text", value: "" }} onChange={() => {}} onSubmit={() => {}} submitted={false} correct={false} options={[]} taxonomy={[]} />,
+      <AnswerArea
+        spec={{ mode: "numeric", value: 9.81, unit: "m/s2" }}
+        value={{ kind: "text", value: "" }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+        submitted={false}
+        correct={false}
+        options={[]}
+        taxonomy={[]}
+      />,
     );
     expect(screen.getByText("m/s2")).toBeInTheDocument();
   });
@@ -157,7 +250,12 @@ describe("OrderAnswer", () => {
   test("tapping tiles emits the arranged order, and tapping again removes", async () => {
     const user = userEvent.setup();
     const seen: StudentAnswer[] = [];
-    render(<Harness spec={{ mode: "order", items: ["ich", "gehe", "nach"] }} report={(a) => seen.push(a)} />);
+    render(
+      <Harness
+        spec={{ mode: "order", items: ["ich", "gehe", "nach"] }}
+        report={(a) => seen.push(a)}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "gehe" }));
     await user.click(screen.getByRole("button", { name: "nach" }));
     expect(seen.at(-1)).toEqual({ kind: "order", items: ["gehe", "nach"] });
@@ -170,7 +268,18 @@ describe("SetAnswer", () => {
   test("tapping a left term then its match emits the selection", async () => {
     const user = userEvent.setup();
     const seen: StudentAnswer[] = [];
-    render(<Harness spec={{ mode: "set", pairs: [{ left: "a", right: "1" }, { left: "b", right: "2" }] }} report={(a) => seen.push(a)} />);
+    render(
+      <Harness
+        spec={{
+          mode: "set",
+          pairs: [
+            { left: "a", right: "1" },
+            { left: "b", right: "2" },
+          ],
+        }}
+        report={(a) => seen.push(a)}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "a" }));
     await user.click(screen.getByRole("button", { name: "1" }));
     expect(seen.at(-1)).toEqual({ kind: "set", selections: { a: "1" } });
@@ -179,7 +288,12 @@ describe("SetAnswer", () => {
   test("tapping a matched left term again unmatches it", async () => {
     const user = userEvent.setup();
     const seen: StudentAnswer[] = [];
-    render(<Harness spec={{ mode: "set", pairs: [{ left: "a", right: "1" }] }} report={(a) => seen.push(a)} />);
+    render(
+      <Harness
+        spec={{ mode: "set", pairs: [{ left: "a", right: "1" }] }}
+        report={(a) => seen.push(a)}
+      />,
+    );
     await user.click(screen.getByRole("button", { name: "a" }));
     await user.click(screen.getByRole("button", { name: "1" }));
     await user.click(screen.getByRole("button", { name: /^a/ }));
@@ -191,17 +305,29 @@ describe("MathInput", () => {
   test("typing text emits it and Enter submits", async () => {
     const user = userEvent.setup();
     const seen: StudentAnswer[] = [];
-    render(<Harness spec={{ mode: "symbolic", latex: "x^2", variables: ["x"] }} report={(a) => seen.push(a)} />);
+    render(
+      <Harness
+        spec={{ mode: "symbolic", latex: "x^2", variables: ["x"] }}
+        report={(a) => seen.push(a)}
+      />,
+    );
     const box = screen.getByRole("textbox");
     await user.type(box, "x^2");
-    expect(seen.at(-1)?.kind === "text" ? (seen.at(-1) as { value: string }).value : "").toContain("x");
+    expect(seen.at(-1)?.kind === "text" ? (seen.at(-1) as { value: string }).value : "").toContain(
+      "x",
+    );
     await user.keyboard("{Enter}");
   });
 
   test("auto-braces an exponent", async () => {
     const user = userEvent.setup();
     const seen: StudentAnswer[] = [];
-    render(<Harness spec={{ mode: "symbolic", latex: "x", variables: [] }} report={(a) => seen.push(a)} />);
+    render(
+      <Harness
+        spec={{ mode: "symbolic", latex: "x", variables: [] }}
+        report={(a) => seen.push(a)}
+      />,
+    );
     const box = screen.getByRole("textbox");
     await user.type(box, "^");
     const last = seen.at(-1);

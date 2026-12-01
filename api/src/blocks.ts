@@ -40,8 +40,16 @@ export type PlotSpec = {
 };
 
 export type DiagramElement =
-  | { t: "line"; x1: number; y1: number; x2: number; y2: number;
-      arrow?: "end" | "both" | "none"; dashed?: boolean; label?: string }
+  | {
+      t: "line";
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      arrow?: "end" | "both" | "none";
+      dashed?: boolean;
+      label?: string;
+    }
   | { t: "circle"; cx: number; cy: number; r: number; fill?: boolean; label?: string }
   | { t: "rect"; x: number; y: number; w: number; h: number; label?: string }
   | { t: "arc"; cx: number; cy: number; r: number; start: number; end: number; label?: string }
@@ -199,9 +207,10 @@ const PLOT_TYPES = new Set<PlotType>(["function", "scatter", "vector", "bar", "n
 function sanitizePlot(raw: Record<string, unknown>): ContentBlock | null {
   const spec = isRecord(raw.spec) ? raw.spec : null;
   if (!spec) return null;
-  const type = typeof spec.type === "string" && PLOT_TYPES.has(spec.type as PlotType)
-    ? (spec.type as PlotType)
-    : "function";
+  const type =
+    typeof spec.type === "string" && PLOT_TYPES.has(spec.type as PlotType)
+      ? (spec.type as PlotType)
+      : "function";
 
   const series: PlotSeries[] = [];
   for (const rawSeries of arr(spec.series, MAX_SERIES)) {
@@ -265,37 +274,50 @@ function sanitizeDiagramElement(raw: unknown): DiagramElement | null {
   const label = str(raw.label, MAX_LABEL) ?? undefined;
   switch (raw.t) {
     case "line": {
-      const x1 = num(raw.x1), y1 = num(raw.y1), x2 = num(raw.x2), y2 = num(raw.y2);
+      const x1 = num(raw.x1),
+        y1 = num(raw.y1),
+        x2 = num(raw.x2),
+        y2 = num(raw.y2);
       if (x1 === null || y1 === null || x2 === null || y2 === null) return null;
-      const arrow = raw.arrow === "end" || raw.arrow === "both" || raw.arrow === "none"
-        ? raw.arrow
-        : undefined;
+      const arrow =
+        raw.arrow === "end" || raw.arrow === "both" || raw.arrow === "none" ? raw.arrow : undefined;
       return { t: "line", x1, y1, x2, y2, arrow, dashed: bool(raw.dashed), label };
     }
     case "circle": {
-      const cx = num(raw.cx), cy = num(raw.cy), r = num(raw.r);
+      const cx = num(raw.cx),
+        cy = num(raw.cy),
+        r = num(raw.r);
       if (cx === null || cy === null || r === null || r <= 0) return null;
       return { t: "circle", cx, cy, r, fill: bool(raw.fill), label };
     }
     case "rect": {
-      const x = num(raw.x), y = num(raw.y), w = num(raw.w), h = num(raw.h);
+      const x = num(raw.x),
+        y = num(raw.y),
+        w = num(raw.w),
+        h = num(raw.h);
       if (x === null || y === null || w === null || h === null || w <= 0 || h <= 0) return null;
       return { t: "rect", x, y, w, h, label };
     }
     case "arc": {
-      const cx = num(raw.cx), cy = num(raw.cy), r = num(raw.r);
-      const start = num(raw.start), end = num(raw.end);
+      const cx = num(raw.cx),
+        cy = num(raw.cy),
+        r = num(raw.r);
+      const start = num(raw.start),
+        end = num(raw.end);
       if (cx === null || cy === null || r === null || start === null || end === null) return null;
       if (r <= 0) return null;
       return { t: "arc", cx, cy, r, start, end, label };
     }
     case "polygon": {
-      const points = arr(raw.points, 60).map(pair).filter((p): p is [number, number] => p !== null);
+      const points = arr(raw.points, 60)
+        .map(pair)
+        .filter((p): p is [number, number] => p !== null);
       if (points.length < 3) return null;
       return { t: "polygon", points, fill: bool(raw.fill), label };
     }
     case "label": {
-      const x = num(raw.x), y = num(raw.y);
+      const x = num(raw.x),
+        y = num(raw.y);
       const text = str(raw.text, MAX_LABEL);
       if (x === null || y === null || !text) return null;
       return { t: "label", x, y, text, latex: bool(raw.latex) };

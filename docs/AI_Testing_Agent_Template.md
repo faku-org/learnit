@@ -21,15 +21,15 @@ priority: high
 
 ## 1. Project Context (complete per project)
 
-| Field | Value |
-|-------|-------|
-| Project name | |
-| App type | (SPA / API / full-stack / library) |
-| Frontend | (React 19 / Astro / none) |
-| Backend | (Elysia / none / other) |
-| Test runner | (Vitest / bun:test) |
+| Field           | Value                                                         |
+| --------------- | ------------------------------------------------------------- |
+| Project name    |                                                               |
+| App type        | (SPA / API / full-stack / library)                            |
+| Frontend        | (React 19 / Astro / none)                                     |
+| Backend         | (Elysia / none / other)                                       |
+| Test runner     | (Vitest / bun:test)                                           |
 | Existing tests? | (none / partial / full — check `test` script in package.json) |
-| Test command | (`bun run test` / other — always verify in package.json) |
+| Test command    | (`bun run test` / other — always verify in package.json)      |
 
 Before writing any test, run these and record results:
 
@@ -58,16 +58,16 @@ bun run lint                 # oxlint — new test files must pass
 
 ## 3. Test stack (Faku/Ether defaults)
 
-| Level | Tool |
-|-------|------|
-| Runner / assertions | Vitest (or `bun:test` if the project uses it) |
-| DOM matchers | `@testing-library/jest-dom` |
-| React rendering | `@testing-library/react` |
-| User interaction | `@testing-library/user-event` (never `fireEvent` for new tests) |
-| Network mocking | MSW (`msw`) — mock at the HTTP layer, never mock fetch inline |
-| Mocking | `vi.fn()` / `vi.spyOn()` — only for seams that can't run for real |
-| E2E | Playwright (`@playwright/test`) — only for projects with a running app |
-| Coverage | `@vitest/coverage-v8`, threshold per project |
+| Level               | Tool                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| Runner / assertions | Vitest (or `bun:test` if the project uses it)                          |
+| DOM matchers        | `@testing-library/jest-dom`                                            |
+| React rendering     | `@testing-library/react`                                               |
+| User interaction    | `@testing-library/user-event` (never `fireEvent` for new tests)        |
+| Network mocking     | MSW (`msw`) — mock at the HTTP layer, never mock fetch inline          |
+| Mocking             | `vi.fn()` / `vi.spyOn()` — only for seams that can't run for real      |
+| E2E                 | Playwright (`@playwright/test`) — only for projects with a running app |
+| Coverage            | `@vitest/coverage-v8`, threshold per project                           |
 
 Install everything with:
 

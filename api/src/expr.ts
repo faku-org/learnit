@@ -23,10 +23,19 @@ export type BinaryOp = "+" | "-" | "*" | "/" | "^";
 
 /** The whole function whitelist. An identifier outside it fails to parse. */
 export const FUNCTIONS = [
-  "sin", "cos", "tan",
-  "asin", "acos", "atan",
-  "exp", "ln", "log",
-  "sqrt", "abs", "floor", "ceil",
+  "sin",
+  "cos",
+  "tan",
+  "asin",
+  "acos",
+  "atan",
+  "exp",
+  "ln",
+  "log",
+  "sqrt",
+  "abs",
+  "floor",
+  "ceil",
 ] as const;
 
 export type FunctionName = (typeof FUNCTIONS)[number];
@@ -89,9 +98,21 @@ function tokenize(src: string): Token[] | null {
       i++;
       continue;
     }
-    if (c === "(") { out.push({ t: "lparen" }); i++; continue; }
-    if (c === ")") { out.push({ t: "rparen" }); i++; continue; }
-    if (c === ",") { out.push({ t: "comma" }); i++; continue; }
+    if (c === "(") {
+      out.push({ t: "lparen" });
+      i++;
+      continue;
+    }
+    if (c === ")") {
+      out.push({ t: "rparen" });
+      i++;
+      continue;
+    }
+    if (c === ",") {
+      out.push({ t: "comma" });
+      i++;
+      continue;
+    }
     // Anything else is not part of the grammar, which is the point.
     return null;
   }
@@ -183,7 +204,10 @@ export function parseExpr(src: string): ExprNode | null {
       if (expectOperand) {
         // Prefix position: `-x` is negation, `+x` is a no-op, the rest is a
         // missing left operand.
-        if (tok.v === "-") { stack.push({ s: "neg" }); continue; }
+        if (tok.v === "-") {
+          stack.push({ s: "neg" });
+          continue;
+        }
         if (tok.v === "+") continue;
         return null;
       }
@@ -213,7 +237,11 @@ export function parseExpr(src: string): ExprNode | null {
       if (expectOperand) return null;
       let closed = false;
       while (stack.length > 0) {
-        if (stack[stack.length - 1].s === "lparen") { stack.pop(); closed = true; break; }
+        if (stack[stack.length - 1].s === "lparen") {
+          stack.pop();
+          closed = true;
+          break;
+        }
         if (!applyTop()) return null;
       }
       if (!closed) return null;
@@ -253,11 +281,16 @@ export function evalExpr(node: ExprNode, vars: Record<string, number>): number {
       const a = evalExpr(node.a, vars);
       const b = evalExpr(node.b, vars);
       switch (node.op) {
-        case "+": return a + b;
-        case "-": return a - b;
-        case "*": return a * b;
-        case "/": return b === 0 ? Number.NaN : a / b;
-        case "^": return Math.pow(a, b);
+        case "+":
+          return a + b;
+        case "-":
+          return a - b;
+        case "*":
+          return a * b;
+        case "/":
+          return b === 0 ? Number.NaN : a / b;
+        case "^":
+          return Math.pow(a, b);
       }
       break;
     }
@@ -269,19 +302,32 @@ export function evalExpr(node: ExprNode, vars: Record<string, number>): number {
 
 function applyFunction(name: FunctionName, x: number): number {
   switch (name) {
-    case "sin": return Math.sin(x);
-    case "cos": return Math.cos(x);
-    case "tan": return Math.tan(x);
-    case "asin": return Math.asin(x);
-    case "acos": return Math.acos(x);
-    case "atan": return Math.atan(x);
-    case "exp": return Math.exp(x);
-    case "ln": return x > 0 ? Math.log(x) : Number.NaN;
-    case "log": return x > 0 ? Math.log10(x) : Number.NaN;
-    case "sqrt": return x >= 0 ? Math.sqrt(x) : Number.NaN;
-    case "abs": return Math.abs(x);
-    case "floor": return Math.floor(x);
-    case "ceil": return Math.ceil(x);
+    case "sin":
+      return Math.sin(x);
+    case "cos":
+      return Math.cos(x);
+    case "tan":
+      return Math.tan(x);
+    case "asin":
+      return Math.asin(x);
+    case "acos":
+      return Math.acos(x);
+    case "atan":
+      return Math.atan(x);
+    case "exp":
+      return Math.exp(x);
+    case "ln":
+      return x > 0 ? Math.log(x) : Number.NaN;
+    case "log":
+      return x > 0 ? Math.log10(x) : Number.NaN;
+    case "sqrt":
+      return x >= 0 ? Math.sqrt(x) : Number.NaN;
+    case "abs":
+      return Math.abs(x);
+    case "floor":
+      return Math.floor(x);
+    case "ceil":
+      return Math.ceil(x);
   }
 }
 
@@ -297,11 +343,21 @@ export function freeVariables(node: ExprNode): string[] {
   const found = new Set<string>();
   const walk = (n: ExprNode): void => {
     switch (n.k) {
-      case "var": found.add(n.name); break;
-      case "neg": walk(n.a); break;
-      case "fn": walk(n.a); break;
-      case "bin": walk(n.a); walk(n.b); break;
-      case "num": break;
+      case "var":
+        found.add(n.name);
+        break;
+      case "neg":
+        walk(n.a);
+        break;
+      case "fn":
+        walk(n.a);
+        break;
+      case "bin":
+        walk(n.a);
+        walk(n.b);
+        break;
+      case "num":
+        break;
     }
   };
   walk(node);

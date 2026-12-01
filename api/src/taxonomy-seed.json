@@ -43,7 +43,10 @@
           "complex_analysis": { "name": "Complex Analysis" },
           "abstract_algebra": { "name": "Abstract Algebra", "aliases": ["group theory"] },
           "topology": { "name": "Topology" },
-          "differential_equations": { "name": "Differential Equations", "aliases": ["odes", "pdes"] },
+          "differential_equations": {
+            "name": "Differential Equations",
+            "aliases": ["odes", "pdes"]
+          },
           "numerical_methods": { "name": "Numerical Methods", "aliases": ["numerical analysis"] },
           "geometry": { "name": "Geometry", "aliases": ["geometria", "geometría"] }
         }
@@ -77,11 +80,26 @@
         "name": "Physics",
         "aliases": ["fisica", "física"],
         "children": {
-          "classical_mechanics": { "name": "Classical Mechanics", "aliases": ["newtonian mechanics"] },
-          "electromagnetism": { "name": "Electromagnetism", "aliases": ["electromagnetismo", "e&m"] },
-          "thermodynamics": { "name": "Thermodynamics", "aliases": ["termodinamica", "statistical mechanics"] },
-          "quantum_mechanics": { "name": "Quantum Mechanics", "aliases": ["quantum physics", "cuantica"] },
-          "relativity": { "name": "Relativity", "aliases": ["special relativity", "general relativity"] },
+          "classical_mechanics": {
+            "name": "Classical Mechanics",
+            "aliases": ["newtonian mechanics"]
+          },
+          "electromagnetism": {
+            "name": "Electromagnetism",
+            "aliases": ["electromagnetismo", "e&m"]
+          },
+          "thermodynamics": {
+            "name": "Thermodynamics",
+            "aliases": ["termodinamica", "statistical mechanics"]
+          },
+          "quantum_mechanics": {
+            "name": "Quantum Mechanics",
+            "aliases": ["quantum physics", "cuantica"]
+          },
+          "relativity": {
+            "name": "Relativity",
+            "aliases": ["special relativity", "general relativity"]
+          },
           "optics": { "name": "Optics", "aliases": ["optica", "óptica"] },
           "astrophysics": { "name": "Astrophysics" },
           "particle_physics": { "name": "Particle Physics", "aliases": ["high energy physics"] },
@@ -179,7 +197,10 @@
         "children": {
           "political_theory": { "name": "Political Theory" },
           "comparative_politics": { "name": "Comparative Politics" },
-          "international_relations": { "name": "International Relations", "aliases": ["relaciones internacionales"] },
+          "international_relations": {
+            "name": "International Relations",
+            "aliases": ["relaciones internacionales"]
+          },
           "public_policy": { "name": "Public Policy" }
         }
       },
@@ -187,7 +208,10 @@
         "name": "Law",
         "aliases": ["derecho", "legal studies"],
         "children": {
-          "constitutional_law": { "name": "Constitutional Law", "aliases": ["derecho constitucional"] },
+          "constitutional_law": {
+            "name": "Constitutional Law",
+            "aliases": ["derecho constitucional"]
+          },
           "criminal_law": { "name": "Criminal Law", "aliases": ["derecho penal"] },
           "civil_law": { "name": "Civil Law", "aliases": ["derecho civil"] },
           "international_law": { "name": "International Law" },
@@ -221,7 +245,10 @@
         "name": "History",
         "aliases": ["historia"],
         "children": {
-          "ancient_history": { "name": "Ancient History", "aliases": ["historia antigua", "antiquity"] },
+          "ancient_history": {
+            "name": "Ancient History",
+            "aliases": ["historia antigua", "antiquity"]
+          },
           "medieval_history": { "name": "Medieval History", "aliases": ["middle ages"] },
           "early_modern_history": { "name": "Early Modern History" },
           "modern_history": { "name": "Modern History", "aliases": ["historia moderna"] },
@@ -307,7 +334,10 @@
           "go": { "name": "Go", "aliases": ["golang"] },
           "c_programming": { "name": "C", "aliases": ["c++", "cpp"] },
           "systems_programming": { "name": "Systems Programming" },
-          "functional_programming": { "name": "Functional Programming", "aliases": ["haskell", "ocaml"] }
+          "functional_programming": {
+            "name": "Functional Programming",
+            "aliases": ["haskell", "ocaml"]
+          }
         }
       },
       "software_engineering": {

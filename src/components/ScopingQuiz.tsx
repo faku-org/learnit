@@ -33,9 +33,7 @@ export function ScopingQuiz({ report, onResolve, onSkip }: Props) {
   const [freeText, setFreeText] = useState<Record<string, string>>({});
 
   const tooNarrow = report.breadth === "narrow";
-  const answered = report.questions.filter(
-    (q) => answers[q.id] || freeText[q.id]?.trim(),
-  ).length;
+  const answered = report.questions.filter((q) => answers[q.id] || freeText[q.id]?.trim()).length;
   const canSubmit = report.questions.length === 0 || answered > 0;
 
   const submit = () => {
@@ -63,9 +61,7 @@ export function ScopingQuiz({ report, onResolve, onSkip }: Props) {
           <p className="text-sm text-foreground font-medium">
             {t(tooNarrow ? "scoping.titleNarrow" : "scoping.titleBroad")}
           </p>
-          {report.reason && (
-            <p className="text-xs text-muted-foreground mt-0.5">{report.reason}</p>
-          )}
+          {report.reason && <p className="text-xs text-muted-foreground mt-0.5">{report.reason}</p>}
         </div>
       </motion.div>
 

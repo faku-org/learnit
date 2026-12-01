@@ -41,9 +41,7 @@ const exercises = [
 
 function seed(ex = exercises, total = 2) {
   server.use(
-    http.get("http://localhost/api/exercises", () =>
-      HttpResponse.json({ exercises: ex, total }),
-    ),
+    http.get("http://localhost/api/exercises", () => HttpResponse.json({ exercises: ex, total })),
   );
 }
 

@@ -57,8 +57,14 @@ describe("request", () => {
   });
 
   test("throws the server's error message on a 4xx", async () => {
-    server.use(http.post("http://localhost/api/goals", () => HttpResponse.json({ error: "name required" }, { status: 400 })));
-    await expect(createGoal({ language: "german", objective: "x", level: "beginner" })).rejects.toThrow("name required");
+    server.use(
+      http.post("http://localhost/api/goals", () =>
+        HttpResponse.json({ error: "name required" }, { status: 400 }),
+      ),
+    );
+    await expect(
+      createGoal({ language: "german", objective: "x", level: "beginner" }),
+    ).rejects.toThrow("name required");
   });
 
   test("throws the status text when the error body is not JSON", async () => {
@@ -72,7 +78,9 @@ describe("request", () => {
 
   test("throws a generic message when the body has no error field", async () => {
     server.use(
-      http.get("http://localhost/api/goals", () => HttpResponse.json({ other: true }, { status: 500 })),
+      http.get("http://localhost/api/goals", () =>
+        HttpResponse.json({ other: true }, { status: 500 }),
+      ),
     );
     await expect(getGoals()).rejects.toThrow("Request failed");
   });
@@ -173,12 +181,20 @@ describe("query building", () => {
       ),
     );
     const waits: number[] = [];
-    await getNextExercise({ subject: "german", topic: "Greetings" }, { sleep: async (ms) => void waits.push(ms) });
+    await getNextExercise(
+      { subject: "german", topic: "Greetings" },
+      { sleep: async (ms) => void waits.push(ms) },
+    );
     expect(waits).toEqual([3000]);
 
     let announced = 0;
-    server.use(http.get("http://localhost/api/exercises/next", () => HttpResponse.json({ _id: "e2" })));
-    await getNextExercise({ subject: "german", topic: "Greetings" }, { onGenerating: () => announced++ });
+    server.use(
+      http.get("http://localhost/api/exercises/next", () => HttpResponse.json({ _id: "e2" })),
+    );
+    await getNextExercise(
+      { subject: "german", topic: "Greetings" },
+      { onGenerating: () => announced++ },
+    );
     expect(announced).toBe(0);
   });
 
@@ -189,7 +205,10 @@ describe("query building", () => {
       ),
     );
     await expect(
-      getNextExercise({ subject: "german", topic: "Greetings" }, { maxWaitMs: 0, sleep: async () => {} }),
+      getNextExercise(
+        { subject: "german", topic: "Greetings" },
+        { maxWaitMs: 0, sleep: async () => {} },
+      ),
     ).rejects.toThrow("timed out");
   });
 
@@ -227,7 +246,13 @@ describe("query building", () => {
     server.use(
       http.get("http://localhost/api/progress", ({ request }) => {
         url = request.url;
-        return HttpResponse.json({ pathId: "p1", currentModuleIndex: 0, currentTopicIndex: 0, completedTopics: [], topicStats: {} });
+        return HttpResponse.json({
+          pathId: "p1",
+          currentModuleIndex: 0,
+          currentTopicIndex: 0,
+          completedTopics: [],
+          topicStats: {},
+        });
       }),
     );
     await getProgress("p 1/x");
@@ -237,7 +262,11 @@ describe("query building", () => {
 
 describe("typed calls", () => {
   test("calibration stage returns the question shape", async () => {
-    const res = await generateCalibrationStage({ subject: "german", probeLevel: "beginner", stage: 1 });
+    const res = await generateCalibrationStage({
+      subject: "german",
+      probeLevel: "beginner",
+      stage: 1,
+    });
     expect(res.questions[0]).toHaveProperty("options");
   });
 
@@ -268,19 +297,34 @@ describe("typed calls", () => {
   });
 
   test("gradeSemantic returns a verdict with a cache flag", async () => {
-    const res = await gradeSemantic({ question: "q", expected: "e", actual: "a", taxonomy: [], gradingMode: "exact" });
+    const res = await gradeSemantic({
+      question: "q",
+      expected: "e",
+      actual: "a",
+      taxonomy: [],
+      gradingMode: "exact",
+    });
     expect(res.cached).toBe(true);
   });
 
   test("speak scenario and grading return their shapes", async () => {
     const scenario = await generateSpeakScenario({ language: "german" });
     expect(scenario.prompt).toBe("p");
-    const grade = await gradeSpeakResponse({ language: "german", situation: "s", prompt: "p", transcript: "t" });
+    const grade = await gradeSpeakResponse({
+      language: "german",
+      situation: "s",
+      prompt: "p",
+      transcript: "t",
+    });
     expect(grade.correct).toBe(true);
   });
 
   test("vocabulary enrich and delete hit the right routes", async () => {
-    const enriched = await enrichVocabulary("v1", { word: "Haus", meaning: "house", language: "german" });
+    const enriched = await enrichVocabulary("v1", {
+      word: "Haus",
+      meaning: "house",
+      language: "german",
+    });
     expect(enriched.example).toBe("Das Haus");
     await expect(deleteVocabulary("v1")).resolves.toBeDefined();
   });
@@ -332,7 +376,9 @@ describe("multipart and binary", () => {
     const blob = await synthesizeSpeech("Hallo", "german");
     expect(blob).toBeInstanceOf(Blob);
     server.use(
-      http.post("http://localhost/api/speak/tts", () => HttpResponse.json({ error: "no voice" }, { status: 500 })),
+      http.post("http://localhost/api/speak/tts", () =>
+        HttpResponse.json({ error: "no voice" }, { status: 500 }),
+      ),
     );
     await expect(synthesizeSpeech("Hallo", "german")).rejects.toThrow("no voice");
   });
@@ -345,7 +391,9 @@ describe("multipart and binary", () => {
 
 describe("remaining typed calls smoke", () => {
   test("goal, streak, path, vocabulary and tree helpers resolve", async () => {
-    await expect(createGoal({ language: "german", objective: "x", level: "beginner" })).resolves.toBeDefined();
+    await expect(
+      createGoal({ language: "german", objective: "x", level: "beginner" }),
+    ).resolves.toBeDefined();
     const streak = await getStreak();
     expect(streak.currentStreak).toBe(3);
     const updated = await updateStreak();
@@ -357,13 +405,17 @@ describe("remaining typed calls smoke", () => {
     await expect(deletePath("p1")).resolves.toBeDefined();
     const vocab = await getVocabulary();
     expect(vocab[0].word).toBe("Haus");
-    await expect(addVocabulary({ word: "Haus", meaning: "house", language: "german" })).resolves.toBeDefined();
+    await expect(
+      addVocabulary({ word: "Haus", meaning: "house", language: "german" }),
+    ).resolves.toBeDefined();
     const tree = await getTaxonomyTree();
     expect(tree).toEqual([]);
     await expect(saveProgress({ pathId: "p1" })).resolves.toBeDefined();
     const translated = await translateText({ text: "hello" });
     expect(translated.translation).toBe("Hola");
     await expect(completeModule({ moduleIndex: 0 })).resolves.toBeDefined();
-    await expect(generateExercise({ subject: "german", level: "beginner", topic: "t", type: "cloze" })).resolves.toBeDefined();
+    await expect(
+      generateExercise({ subject: "german", level: "beginner", topic: "t", type: "cloze" }),
+    ).resolves.toBeDefined();
   });
 });

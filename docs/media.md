@@ -15,10 +15,10 @@ A topic now has an optional **Supplementary material** panel (collapsed by defau
 
 ## Providers
 
-| Provider | What | Key | Notes |
-|---|---|---|---|
-| `commons` | images, pronunciation audio, video | none | Wikimedia Commons API. Only open licenses (CC BY/BY-SA/CC0/PD/GFDL), an author is mandatory, files with `Restrictions` or unexpected MIME types are dropped, videos over 40 MB are dropped. |
-| `youtube` | one video | none | No search and no scraping: only when a `youtubeId` is supplied. Verified through oEmbed, the title must share a word with the topic. Rendered as `youtube-nocookie.com` behind a click. Stores no URL, only the id. |
+| Provider  | What                               | Key  | Notes                                                                                                                                                                                                               |
+| --------- | ---------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `commons` | images, pronunciation audio, video | none | Wikimedia Commons API. Only open licenses (CC BY/BY-SA/CC0/PD/GFDL), an author is mandatory, files with `Restrictions` or unexpected MIME types are dropped, videos over 40 MB are dropped.                         |
+| `youtube` | one video                          | none | No search and no scraping: only when a `youtubeId` is supplied. Verified through oEmbed, the title must share a word with the topic. Rendered as `youtube-nocookie.com` behind a click. Stores no URL, only the id. |
 
 Nothing proposes a `youtubeId` yet; the provider is in place for when a curated source of ids exists.
 

@@ -23,14 +23,22 @@ function TextBlock({ value }: { value: string }) {
 
 function Block({ block }: { block: ContentBlock }) {
   switch (block.kind) {
-    case "text": return <TextBlock value={block.value} />;
-    case "latex": return <Latex value={block.value} display={block.display ?? true} />;
-    case "plot": return <Plot spec={block.spec} />;
-    case "diagram": return <Diagram spec={block.spec} />;
-    case "source": return <SourceExcerpt refData={block.ref} />;
-    case "code": return <CodeBlock lang={block.lang} value={block.value} highlight={block.highlight} />;
-    case "table": return <DataTable headers={block.headers} rows={block.rows} caption={block.caption} />;
-    case "media": return <MediaBlock refData={block.ref} />;
+    case "text":
+      return <TextBlock value={block.value} />;
+    case "latex":
+      return <Latex value={block.value} display={block.display ?? true} />;
+    case "plot":
+      return <Plot spec={block.spec} />;
+    case "diagram":
+      return <Diagram spec={block.spec} />;
+    case "source":
+      return <SourceExcerpt refData={block.ref} />;
+    case "code":
+      return <CodeBlock lang={block.lang} value={block.value} highlight={block.highlight} />;
+    case "table":
+      return <DataTable headers={block.headers} rows={block.rows} caption={block.caption} />;
+    case "media":
+      return <MediaBlock refData={block.ref} />;
   }
 }
 

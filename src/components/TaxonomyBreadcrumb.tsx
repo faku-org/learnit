@@ -76,7 +76,9 @@ export function TaxonomyBreadcrumb({
     onChange({
       taxonomy: draft,
       taxonomyLeaf: leaf,
-      breadcrumb: nodes ? draft.map((id) => nodes.get(id)?.name ?? id).join(" / ") : draft.join(" / "),
+      breadcrumb: nodes
+        ? draft.map((id) => nodes.get(id)?.name ?? id).join(" / ")
+        : draft.join(" / "),
     });
   };
 

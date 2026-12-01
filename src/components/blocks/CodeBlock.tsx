@@ -32,7 +32,9 @@ export function CodeBlock({
               key={i}
               className={[
                 "grid grid-cols-[2.5rem_1fr] px-1",
-                marked.has(i + 1) ? "bg-accent/10 border-l-2 border-accent" : "border-l-2 border-transparent",
+                marked.has(i + 1)
+                  ? "bg-accent/10 border-l-2 border-accent"
+                  : "border-l-2 border-transparent",
               ].join(" ")}
             >
               <span className="text-right pr-3 select-none text-muted-foreground/50">{i + 1}</span>

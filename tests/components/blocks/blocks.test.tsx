@@ -10,7 +10,14 @@ import "@/lib/i18n";
 // emit markup would be stored XSS against everyone who later draws one.
 
 const ALL: Parameters<typeof sanitizeBlocks>[1] = [
-  "text", "latex", "plot", "diagram", "source", "code", "table", "media",
+  "text",
+  "latex",
+  "plot",
+  "diagram",
+  "source",
+  "code",
+  "table",
+  "media",
 ];
 
 const render = (raw: unknown[]): { blocks: ContentBlock[]; html: string } => {
@@ -32,73 +39,101 @@ describe("content blocks", () => {
   });
 
   test("draws a function plot from its expression", () => {
-    const { html } = render([{
-      kind: "plot",
-      spec: {
-        type: "function", domain: [-2, 5], grid: true,
-        series: [{ label: "f", expr: "x^2 - 3*x + 2" }],
-        markers: [{ x: 1.5, y: -0.25, label: "minimum" }],
+    const { html } = render([
+      {
+        kind: "plot",
+        spec: {
+          type: "function",
+          domain: [-2, 5],
+          grid: true,
+          series: [{ label: "f", expr: "x^2 - 3*x + 2" }],
+          markers: [{ x: 1.5, y: -0.25, label: "minimum" }],
+        },
       },
-    }]);
+    ]);
     expect(html).toContain("<polyline");
     expect(html).toContain("minimum");
   });
 
   test("draws a diagram and drops primitives it does not know", () => {
-    const { html } = render([{
-      kind: "diagram",
-      spec: {
-        viewBox: [0, 0, 200, 150],
-        elements: [
-          { t: "line", x1: 20, y1: 100, x2: 120, y2: 100, arrow: "end", label: "F" },
-          { t: "script", src: "evil.js" },
-        ],
+    const { html } = render([
+      {
+        kind: "diagram",
+        spec: {
+          viewBox: [0, 0, 200, 150],
+          elements: [
+            { t: "line", x1: 20, y1: 100, x2: 120, y2: 100, arrow: "end", label: "F" },
+            { t: "script", src: "evil.js" },
+          ],
+        },
       },
-    }]);
+    ]);
     expect(html).toContain("<line");
     expect(html).not.toContain("evil.js");
   });
 
   test("shows a source excerpt in its original script", () => {
-    const { html } = render([{
-      kind: "source",
-      claim: { author: "Thucydides", work: "History", text: "κτῆμά τε ἐς αἰεὶ", lang: "grc" },
-    }]);
+    const { html } = render([
+      {
+        kind: "source",
+        claim: { author: "Thucydides", work: "History", text: "κτῆμά τε ἐς αἰεὶ", lang: "grc" },
+      },
+    ]);
     expect(html).toContain("κτῆμά");
     expect(html).toContain("Thucydides");
   });
 
   test("names the corpus that verified the citation", () => {
-    const { html } = render([{
-      kind: "source",
-      ref: {
-        provider: "perseus", author: "Thucydides", work: "History",
-        text: "κτῆμά τε ἐς αἰεὶ", lang: "grc", verified: true,
-        url: "https://scaife.perseus.org/reader/x/",
+    const { html } = render([
+      {
+        kind: "source",
+        ref: {
+          provider: "perseus",
+          author: "Thucydides",
+          work: "History",
+          text: "κτῆμά τε ἐς αἰεὶ",
+          lang: "grc",
+          verified: true,
+          url: "https://scaife.perseus.org/reader/x/",
+        },
       },
-    }]);
+    ]);
     expect(html).toContain("Perseus Digital Library");
     expect(html).toContain("scaife.perseus.org");
   });
 
   test("labels a generated translation as generated", () => {
-    const { html } = render([{
-      kind: "source",
-      ref: {
-        provider: "perseus", author: "Thucydides", work: "History",
-        text: "κτῆμά", translation: "a possession for all time",
-        translationMachine: true, showTranslation: true, verified: true,
+    const { html } = render([
+      {
+        kind: "source",
+        ref: {
+          provider: "perseus",
+          author: "Thucydides",
+          work: "History",
+          text: "κτῆμά",
+          translation: "a possession for all time",
+          translationMachine: true,
+          showTranslation: true,
+          verified: true,
+        },
       },
-    }]);
+    ]);
     expect(html).toContain("a possession for all time");
     expect(html).toContain("Machine translation");
   });
 
   test("a verified work with no locatable passage is cited, not quoted", () => {
-    const { html } = render([{
-      kind: "source",
-      ref: { provider: "wikisource", author: "Lincoln", work: "Gettysburg Address", verified: true },
-    }]);
+    const { html } = render([
+      {
+        kind: "source",
+        ref: {
+          provider: "wikisource",
+          author: "Lincoln",
+          work: "Gettysburg Address",
+          verified: true,
+        },
+      },
+    ]);
     expect(html).toContain("could not be located");
     expect(html).not.toContain("<blockquote");
   });
@@ -119,28 +154,34 @@ describe("blocks cannot carry markup into the page", () => {
   });
 
   test("a javascript: citation link never becomes an href", () => {
-    const { html } = render([{
-      kind: "source",
-      claim: { author: "Anon", url: "javascript:alert(1)" },
-    }]);
+    const { html } = render([
+      {
+        kind: "source",
+        claim: { author: "Anon", url: "javascript:alert(1)" },
+      },
+    ]);
     expect(html).not.toContain("javascript:");
   });
 
   test("a latex payload cannot smuggle an attribute through KaTeX", () => {
     // \htmlClass and \href are exactly what `trust: false` exists to refuse.
-    const { html } = render([{
-      kind: "latex",
-      value: "\\href{javascript:alert(1)}{click} \\htmlClass{x}{y}",
-    }]);
+    const { html } = render([
+      {
+        kind: "latex",
+        value: "\\href{javascript:alert(1)}{click} \\htmlClass{x}{y}",
+      },
+    ]);
     expect(html).not.toContain("javascript:");
     expect(html).not.toContain("<a href");
   });
 
   test("a plot expression that is not arithmetic is dropped, not evaluated", () => {
-    const { blocks } = render([{
-      kind: "plot",
-      spec: { type: "function", series: [{ expr: "fetch('/steal')" }] },
-    }]);
+    const { blocks } = render([
+      {
+        kind: "plot",
+        spec: { type: "function", series: [{ expr: "fetch('/steal')" }] },
+      },
+    ]);
     expect(blocks).toHaveLength(0);
   });
 
@@ -177,23 +218,45 @@ describe("media blocks", () => {
   });
 
   test("audio does not preload", () => {
-    const { html } = render([{ kind: "media", ref: { ...commons, kind: "audio", mediaId: "commons:File:a.ogg", url: "https://upload.wikimedia.org/a.ogg" } }]);
+    const { html } = render([
+      {
+        kind: "media",
+        ref: {
+          ...commons,
+          kind: "audio",
+          mediaId: "commons:File:a.ogg",
+          url: "https://upload.wikimedia.org/a.ogg",
+        },
+      },
+    ]);
     expect(html).toContain("<audio");
     expect(html).toContain('preload="none"');
   });
 
   test("a YouTube video is a button until clicked, with no third-party request in the markup", () => {
-    const { html } = render([{
-      kind: "media",
-      ref: { mediaId: "youtube:dQw4w9WgXcQ", provider: "youtube", kind: "video", title: "Greetings", youtubeId: "dQw4w9WgXcQ", author: "Learn German", license: "Standard YouTube License (embed only)" },
-    }]);
+    const { html } = render([
+      {
+        kind: "media",
+        ref: {
+          mediaId: "youtube:dQw4w9WgXcQ",
+          provider: "youtube",
+          kind: "video",
+          title: "Greetings",
+          youtubeId: "dQw4w9WgXcQ",
+          author: "Learn German",
+          license: "Standard YouTube License (embed only)",
+        },
+      },
+    ]);
     expect(html).toContain("<button");
     expect(html).not.toContain("<iframe");
     expect(html).not.toContain("youtube-nocookie.com");
   });
 
   test("a hostile URL never reaches the markup", () => {
-    const { blocks, html } = render([{ kind: "media", ref: { ...commons, url: "https://evil.example/x.jpg" } }]);
+    const { blocks, html } = render([
+      { kind: "media", ref: { ...commons, url: "https://evil.example/x.jpg" } },
+    ]);
     expect(blocks).toHaveLength(0);
     expect(html).not.toContain("evil.example");
   });

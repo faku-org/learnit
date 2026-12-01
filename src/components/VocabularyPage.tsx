@@ -101,9 +101,7 @@ function VocabularyInner() {
           language: saved.language,
           nativeLanguage,
         });
-        setEntries((prev) =>
-          prev.map((e) => (e._id === saved._id ? { ...e, ...enrichment } : e)),
-        );
+        setEntries((prev) => prev.map((e) => (e._id === saved._id ? { ...e, ...enrichment } : e)));
       } catch {
         // silently skip enrichment failure
       } finally {
@@ -135,9 +133,7 @@ function VocabularyInner() {
         language: entry.language,
         nativeLanguage,
       });
-      setEntries((prev) =>
-        prev.map((e) => (e._id === entry._id ? { ...e, ...enrichment } : e)),
-      );
+      setEntries((prev) => prev.map((e) => (e._id === entry._id ? { ...e, ...enrichment } : e)));
     } catch {
       toast.error(t("vocabulary.toastEnrichError"));
     } finally {
@@ -177,7 +173,9 @@ function VocabularyInner() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">{t("vocabulary.languageLabel")}</label>
+              <label className="text-xs text-muted-foreground mb-1 block">
+                {t("vocabulary.languageLabel")}
+              </label>
               <Input
                 placeholder={t("vocabulary.languagePlaceholder")}
                 value={language}
@@ -250,9 +248,7 @@ function VocabularyInner() {
           >
             <BookOpen size={40} className="mx-auto mb-3 text-muted-foreground" />
             <p className="text-muted-foreground text-sm">
-              {entries.length === 0
-                ? t("vocabulary.emptyNoWords")
-                : t("vocabulary.emptyNoMatches")}
+              {entries.length === 0 ? t("vocabulary.emptyNoWords") : t("vocabulary.emptyNoMatches")}
             </p>
           </motion.div>
         )}
@@ -297,7 +293,9 @@ function VocabularyInner() {
                         <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs border-t border-border pt-3">
                           {entry.conjugations.map((c, i) => (
                             <div key={i} className="flex items-baseline gap-1.5 min-w-0">
-                              <span className="text-foreground font-medium shrink-0">{c.value}</span>
+                              <span className="text-foreground font-medium shrink-0">
+                                {c.value}
+                              </span>
                               <span className="text-muted-foreground truncate">— {c.form}</span>
                             </div>
                           ))}
