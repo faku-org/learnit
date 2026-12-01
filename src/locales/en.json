@@ -224,6 +224,16 @@
     "machineTranslation": "Machine translation of a verified original",
     "citationOnly": "The work is verified, but this passage could not be located in it. Follow the link to read it in context."
   },
+  "media": {
+    "title": "Supplementary material",
+    "loading": "Looking for pictures and recordings…",
+    "empty": "Nothing suitable found for this topic.",
+    "error": "Couldn't load supplementary material. The lesson works without it.",
+    "playVideo": "Play video",
+    "youtubeNotice": "Loads from YouTube (no cookies) only when you press play.",
+    "by": "By {{author}}",
+    "viewOn": "View on {{provider}}"
+  },
   "speak": {
     "title": "Speak",
     "subtitle": "Repeat phrases or hold a live spoken conversation — all powered by xAI voice.",
@@ -307,6 +317,7 @@
     "answerDontKnow": "You said: I don't know — marked as wrong.",
     "answerWrong": "Not quite — here's the correct answer.",
     "correctAnswerBadge": "Correct answer",
+    "questionMaterial": "Material for this question",
     "dontKnow": "I don't know",
     "seeResults": "See results",
     "calibrationComplete": "Calibration complete",
@@ -367,6 +378,7 @@
     "startExercise": "Start Exercise",
     "resumePrevious": "Resume previous exercise",
     "loadingExercise": "Loading exercise...",
+    "generatingExercise": "Generating exercises...",
     "saveToVocabulary": "Save to vocabulary",
     "listenToPhrase": "Listen to phrase",
     "translatePhrase": "Translate phrase",
