@@ -14,7 +14,12 @@ const listeners: Array<(db: Db) => Promise<void>> = [];
 /** Where we are connecting to, without credentials. */
 export const mongoTarget = (): string => `${redactMongoUri(MONGO_URI)} (db ${DB_NAME})`;
 
-/** Runs once each time a connection is first established (indexes, seeds), now or whenever Mongo comes up. */
+/**
+ * Runs once each time a connection is first established (indexes, seeds), now or whenever Mongo comes up.
+ * Listeners run sequentially in registration order, each awaited before the next starts, on every first
+ * connection. A listener may rely on earlier listeners having completed, so never parallelize this loop
+ * without splitting the registry into ordered and independent lists.
+ */
 export function onConnected(fn: (db: Db) => Promise<void>): void {
   listeners.push(fn);
 }
@@ -36,6 +41,7 @@ export async function connectDB(): Promise<Db> {
     client = next;
     db = next.db(DB_NAME);
     console.log(`MongoDB connected: ${mongoTarget()}`);
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- sequential by contract: a listener may rely on earlier ones having completed (see onConnected)
     for (const fn of listeners) await fn(db);
     return db;
   })().finally(() => {

@@ -83,7 +83,8 @@ function YouTubeMedia({ refData }: { refData: MediaRef }) {
       referrerPolicy="strict-origin-when-cross-origin"
       // The embed is cross-origin (youtube-nocookie.com), so `allow-same-origin` only lets the
       // player keep its own storage and cannot lift this sandbox. Tested in a real browser:
-      // without it the player never renders (opaque origin, no storage).
+      // without it the player never renders (opaque origin, Error 153).
+      // eslint-disable-next-line react-doctor/iframe-missing-sandbox -- cross-origin embed cannot lift its own sandbox; removal breaks playback (Error 153)
       sandbox="allow-scripts allow-same-origin allow-presentation"
       className="aspect-video w-full rounded-md"
     />
