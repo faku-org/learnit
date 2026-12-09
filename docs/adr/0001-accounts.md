@@ -1,6 +1,6 @@
 # ADR 0001 — Accounts: server sessions in a cookie, `@wefaber/accounts`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-10-12
 
 ## Context

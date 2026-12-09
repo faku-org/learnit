@@ -4,6 +4,8 @@
 
 Design document. Version 0.2. Written against commit `cf8235d`.
 
+> **Current direction (2026-12-09):** LearnIt is a general deep-learning platform for any field, with computing/AI as the flagship domain. Languages remain one branch, with Speak, Vocabulary, and TTS gated to language paths. See `docs/roadmap.md` for the living direction document.
+
 > **Changes from v0.1** (all from review feedback):
 > flat domain enum replaced by a growable taxonomy tree with path transfer (§3);
 > calibration replaced by an adaptive item bank with cohort-based selection (§5);
@@ -27,43 +29,15 @@ Design document. Version 0.2. Written against commit `cf8235d`.
 | API                     | GraphQL for reads, graph traversal, and subscriptions. REST retained for binary and multipart.                                                             |
 | Delivery                | This document, then implementation in phases (§16).                                                                                                        |
 
-Load-bearing call made without asking: **language becomes one branch of the taxonomy, not a parallel track.** Speak, Vocabulary, and TTS stay exactly as they are and mount when the active path sits under the `language` branch. Nothing about the language experience regresses.
+Load-bearing call, confirmed 2026-12-09: **LearnIt is a general deep-learning platform for any field, and language is one branch of the taxonomy, not a parallel track.** Computing/AI is the flagship domain, seeded from the `ai-engineering-from-scratch` phase graph and its Problem → Concept → Build → Use → Ship lesson template (see `docs/roadmap.md`). Speak, Vocabulary, and TTS are retained and mount only when the active path sits under the `language` branch (`isLanguagePath`). Nothing about the language experience regresses.
 
 ---
 
 ## 1. What exists today
 
-The current system is a well-factored language pipeline. Very little of it is thrown away.
+LearnIt began as a language-learning app. On 2026-07-30 the taxonomy spine generalized the engine beyond languages, and in November 2026 accounts, calibration, media, and JobIt were built on that generalized engine. The language pipeline that preceded the spine — segmented path generation, the append-only `attempts` log, the shared exercise bank, and on-demand hydration — was carried over rather than discarded.
 
-```
-Goal (language + objective)
-  -> CalibrationFlow          projective questions + adaptive placement ladder
-  -> PATH_OUTLINE prompt      10 module headers, one PRO call
-  -> MODULE_TOPICS prompt     3-5 topics per module, hydrated on demand
-                              from real accuracy (api/src/index.ts:168)
-  -> /api/exercises/next      SRS due card -> unseen bank item -> LLM generation
-  -> client-side grading      string equality (LearnPage.tsx:587)
-  -> /api/exercises/answer    SM-2 update + append to `attempts` + session counters
-  -> topic complete           LessonSummary modal
-  -> module complete          SectionSummary modal, +100 points, straight into
-                              the next module
-```
-
-Worth preserving:
-
-- **Segmented path generation.** The outline is written once; each module's topics are written on arrival, conditioned on measured performance. Already a co-evolution loop, just a shallow one.
-- **Append-only attempt log.** `attempts` is never mutated and every statistic derives from it. MindVault's $\mathcal{M}$ in embryo.
-- **Shared exercise bank.** `exercises` keyed by `topicKey`, shared across users; `user_exercises` holds the per-user SM-2 card. Generation cost amortizes. This pattern is reused three more times in this document (calibration items, verified sources, exam blueprints).
-- **On-demand hydration with graceful degradation.** `ensureModuleHydrated` (LearnPage.tsx:368) tolerates failure and retries.
-
-Limitations this document addresses:
-
-- `language` is threaded through every schema, prompt, endpoint, and component.
-- `CALIBRATION_TOPICS` (prompts.ts:22) is a hardcoded four-level pool of language grammar topics, with no equivalent for arbitrary subjects.
-- Exercise content is a flat bag of optional strings. No formula, no graph, no cited source.
-- Grading is client-side string equality. The student must reproduce the expected string exactly.
-- There is no assessment. `completeModule` (index.ts:1429) sums sessions and awards a bonus. It never asks the student to demonstrate anything and never influences what comes next.
-- Mastery is a `{total, correct}` counter overwritten in place. History is unrecoverable.
+One legacy limitation remains on record: `CALIBRATION_TOPICS` (prompts.ts:22) is a hardcoded four-level pool of language grammar topics, with no equivalent for arbitrary subjects. Calibration today is still LLM-generated adaptive probes; the IRT item bank in §5 is not built.
 
 ---
 
@@ -191,7 +165,7 @@ export type DomainSpec = {
   defaultGrading: GradingMode; // override
   persona: string; // override
   rules: string[]; // concatenated, root rules first
-  features: { speak: boolean; vocabulary: boolean; tts: boolean }; // override
+  features: { speak: boolean; vocabulary: boolean; tts: boolean }; // override; language-branch only — Speak, Vocabulary, and TTS mount only under `language`
   sourceProviders: SourceProviderId[]; // union, see 4.4
 };
 
@@ -624,9 +598,9 @@ assessments    one document per graded attempt: the full ExamReport
 
 Both append-only. A retake is `attempt: 2`, a new document. The trajectory across attempts stays recoverable, which is what `EVOLUCIONA_DE` demands.
 
-### 6.8 Language paths
+### 6.8 Language paths (language branch only)
 
-Written exams do not cover speaking or listening (open question #5, resolved: yes, they need their own format). `/api/speak/grade` already exists and generalizes: language exams gain `spoken_response` and `listening_comprehension` item types that route through the existing xAI pipeline. Deferred to Phase 5, since it depends on nothing else in the exam machinery.
+Written exams do not cover speaking or listening (open question #5, resolved: yes, they need their own format). `/api/speak/grade` already exists and generalizes: language-branch exams gain `spoken_response` and `listening_comprehension` item types that route through the existing xAI pipeline. Deferred to Phase 8, since it depends on nothing else in the exam machinery.
 
 ---
 
@@ -918,10 +892,10 @@ Guardrails, because a public GraphQL endpoint is a denial-of-service surface by 
 ### 11.3 REST retained
 
 ```
-GET    /api/tts                        audio/mpeg binary
-POST   /api/speak/tts                  audio binary
-POST   /api/speak/transcribe           multipart upload
-POST   /api/speak/realtime-token       short-lived credential mint
+GET    /api/tts                        audio/mpeg binary (language branch only)
+POST   /api/speak/tts                  audio binary (language branch only)
+POST   /api/speak/transcribe           multipart upload (language branch only)
+POST   /api/speak/realtime-token       short-lived credential mint (language branch only)
 GET    /api/auth/google                OAuth redirect
 GET    /api/auth/google/callback       OAuth redirect
 GET    /api/health
@@ -1028,7 +1002,7 @@ Each phase ships independently and leaves the app fully working.
 
 **Phase 7: calibration bank and cohorts.** ~800 lines. `calibration_items` with IRT statistics, information-based selection, exposure control, profile clustering as a batch job, cold-start generation fallback.
 
-**Phase 8: polish.** i18n, spoken exam items for language paths, Speak and Vocabulary gating, dashboard, confidence surfaces.
+**Phase 8: polish.** i18n, spoken exam items for language paths and Speak and Vocabulary gating (language-branch items within the phase), dashboard, confidence surfaces.
 
 Dependencies: 1 gates everything. 2 gates 4. 5 wants 4 for its richest signal but can start after 1. 7 wants 5 for the clustering key. 6 and 3 are independent and can run in parallel with anything.
 
@@ -1060,21 +1034,21 @@ Dependencies: 1 gates everything. 2 gates 4. 5 wants 4 for its richest signal bu
 
 ## 17. Resolved from v0.1
 
-| #   | Question                      | Resolution                                                                                                                          |
-| --- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Exam length                   | Proportional to topic count with a difficulty modifier, clamped 6 to 16 (§6.2).                                                     |
-| 2   | Pass threshold                | 70 minimum, raised for prerequisite-heavy modules by graph out-degree (§6.3).                                                       |
-| 3   | Confidence cadence            | Configurable interval in Settings, default every 5th practice item, always in exams (§7).                                           |
-| 4   | Cross-path knowledge graph    | Yes. Nodes are shared, `taughtIn` is an array, mastery belongs to the concept (§8.1). This is what makes path transfer work (§3.4). |
-| 5   | Language-specific exam format | Yes. `spoken_response` and `listening_comprehension` items through the existing xAI pipeline, Phase 8 (§6.8).                       |
+| #   | Question                            | Resolution                                                                                                                                                                                                                                                                        |
+| --- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Exam length                         | Proportional to topic count with a difficulty modifier, clamped 6 to 16 (§6.2).                                                                                                                                                                                                   |
+| 2   | Pass threshold                      | 70 minimum, raised for prerequisite-heavy modules by graph out-degree (§6.3).                                                                                                                                                                                                     |
+| 3   | Confidence cadence                  | Configurable interval in Settings, default every 5th practice item, always in exams (§7).                                                                                                                                                                                         |
+| 4   | Cross-path knowledge graph          | Yes. Nodes are shared, `taughtIn` is an array, mastery belongs to the concept (§8.1). This is what makes path transfer work (§3.4).                                                                                                                                               |
+| 5   | Language-specific exam format       | Yes. `spoken_response` and `listening_comprehension` items through the existing xAI pipeline, Phase 8 (§6.8).                                                                                                                                                                     |
+| 6   | Source licensing for redistribution | Resolved when Phase 3 shipped. Each provider declares `cacheText`; public-domain and open-licensed corpora are cached in full with `license` stored per source, bibliographic services (Crossref, OpenAlex) store metadata only, and the search fallback never returns a passage. |
 
 ## 18. Still open
 
 1. **Cluster count and recompute cadence** for calibration cohorts (§5.3). Needs real data; start with a small k and a weekly batch.
 2. **IRT model.** Two-parameter logistic is the obvious start. Three-parameter adds guessing, which matters for multiple choice, but needs far more responses to fit stably.
 3. **Transfer distance thresholds** (§3.4). How far up the tree transfer stays useful is an empirical question. Start conservative.
-4. ~~**Source licensing for redistribution.**~~ Resolved when Phase 3 shipped. Each provider declares `cacheText`. Public-domain and open-licensed corpora — Perseus, Wikisource, Gutenberg, arXiv abstracts — are cached in the shared `sources` collection and rendered in full, with `license` stored per source and shown on the provenance line. Bibliographic services return publisher-owned abstracts, so **Crossref and OpenAlex store metadata only** and their blocks render as a citation with a resolvable link rather than an excerpt. The search fallback never returns a passage at all.
-5. **Whether taxonomy should be global or per-user.** Currently global, which lets popularity drive cohorts, but it means one user's odd subject creates a node everyone sees. Probably fine; worth revisiting if the tree gets noisy.
+4. **Whether taxonomy should be global or per-user.** Currently global, which lets popularity drive cohorts, but it means one user's odd subject creates a node everyone sees. Probably fine; worth revisiting if the tree gets noisy.
 
 ---
 

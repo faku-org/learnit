@@ -37,7 +37,8 @@ Depth is borders, not shadows. Components use roles only; no raw colors.
 ## Layout and shells
 
 - One layout: `src/layouts/AppLayout.astro`. A fixed left `Sidebar` (React island, `client:load`) and `<main class="ml-16">`.
-- Pages (`src/pages`): home, learn, exercises, speak, vocabulary, goals, settings.
+- Pages (`src/pages`): home, learn, exercises, speak and vocabulary (language branch only, gated by `isLanguagePath`
+  and hidden off language paths), goals, settings.
 - Type: Plus Jakarta Sans for text (`font-sans`), Dela Gothic One for display numbers and headings (`font-display`).
 
 ## Components (product-specific only)
@@ -49,15 +50,17 @@ Depth is borders, not shadows. Components use roles only; no raw colors.
 
 ## Views
 
-| Route         | Purpose                                |
-| ------------- | -------------------------------------- |
-| `/`           | Dashboard: stats and the learning path |
-| `/learn`      | Lessons and calibration                |
-| `/exercises`  | Practice                               |
-| `/speak`      | Voice practice                         |
-| `/vocabulary` | Saved vocabulary                       |
-| `/goals`      | Goals and streak                       |
-| `/settings`   | Account, language, preferences         |
+| Route         | Purpose                                 |
+| ------------- | --------------------------------------- |
+| `/`           | Dashboard: stats and the learning path  |
+| `/learn`      | Lessons and calibration                 |
+| `/exercises`  | Practice                                |
+| `/speak`      | Voice practice (language branch only)   |
+| `/vocabulary` | Saved vocabulary (language branch only) |
+| `/goals`      | Goals and streak                        |
+| `/settings`   | Account, language, preferences          |
+
+`/speak` and `/vocabulary` are language-branch-only: gated by `isLanguagePath` and hidden off language paths.
 
 ## Keyboard map (tools) / touch flows (products)
 

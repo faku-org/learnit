@@ -1,6 +1,6 @@
 # ADR 0003 — JobIt integration: catalog, assessments and verified credentials
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-26
 - **Issue:** #10
 

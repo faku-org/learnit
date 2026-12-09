@@ -1,6 +1,6 @@
 # Supplementary media (issue #9)
 
-Examples were text-only. Languages in particular need a picture for context and a recording for pronunciation.
+Examples were text-only. A picture, diagram or recording can carry visual or auditory context that text alone cannot, whatever the subject.
 A topic now has an optional **Supplementary material** panel (collapsed by default).
 
 ## Flow
@@ -8,8 +8,9 @@ A topic now has an optional **Supplementary material** panel (collapsed by defau
 1. `LearnPage` renders `TopicMedia` for the topic on screen. Nothing is requested until the student opens it.
 2. `GET /api/path/:id/module/:order/topic/:index/media` (auth, per-user path lookup via `forUser`) resolves the
    topic and calls `resolveMedia` (`api/src/sources/media.ts`).
-3. `resolveMedia` consults the providers in `DomainSpec.mediaProviders` (languages: `commons`; every other subject:
-   none, so no network call). Results are cached in the shared `media_queries` (30 days; 3 days when empty) and
+3. `resolveMedia` consults the providers in `DomainSpec.mediaProviders`. Known gap: today only the language branch
+   configures a provider (`commons` in `api/src/domains.ts`); every other subject has none, so no network call is made
+   there. Configuring providers for other subjects is future work, not a design rule. Results are cached in the shared `media_queries` (30 days; 3 days when empty) and
    `media` collections. An unreachable provider is never cached and never fails the lesson (`{ blocks: [] }`).
 4. Every result is passed through `sanitizeBlocks(..., ["media"])` before it leaves the server.
 

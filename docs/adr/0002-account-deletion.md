@@ -1,6 +1,6 @@
 # ADR 0002 — Account deletion is real deletion
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-10-12
 - **Supersedes:** the append-only rule for `mastery_snapshots` in `docs/ARCHITECTURE-MINDVAULT.md` §8.2
   ("Never update, never delete"), for the case of an account being deleted.

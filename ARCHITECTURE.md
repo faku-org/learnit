@@ -6,6 +6,9 @@ lists only what is specific to LearnIt and where it deviates. Deviations have an
 LearnIt is a **product**: public on the internet, real users, privacy first. It is one of the two products the kit
 (`@wefaber/*`) is built around.
 
+LearnIt is a general AI-powered learning platform for any field. Computing/AI is the flagship domain; languages are
+one taxonomy branch, with Speak, Vocabulary and TTS gated to language paths only (`isLanguagePath`).
+
 ## Shape
 
 | Part             | Where                       | Notes                                                                                           |
@@ -77,4 +80,4 @@ New per-user collections are added to `USER_COLLECTIONS`: that list is also what
 ## Not here yet
 
 No `deploy.yml`, systemd unit or blue/green: nothing in this repo can be deployed to production until the pipeline
-exists. Tracked as separate work before the first merge to `master`.
+exists. Tracked as separate work before the first merge to `main`.

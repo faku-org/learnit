@@ -2,7 +2,7 @@
 type: technical
 author: Ether
 created: 2026-08-03
-status: proposed
+status: active (Phases 1-3 done; snapshot 2026-08-03)
 tags: [testing, qa, plan, bun-test, msw, playwright]
 priority: high
 ---
@@ -13,6 +13,10 @@ priority: high
 > context is filled in from the real codebase and the baseline was measured on
 > 2026-08-03. Follow the template's rules: Bun only, strict TS, no emojis, no
 > snapshots of large trees, `userEvent` over `fireEvent`, MSW at the HTTP layer.
+
+> **Historical snapshot (2026-08-03):** §1 below records the codebase as measured on 2026-08-03, including the
+> per-phase completion notes that followed that day. Figures in the pre-Phase-1 coverage table are that baseline,
+> not current coverage.
 
 ## 1. Project context (measured)
 
@@ -97,9 +101,10 @@ imports `app` and calls `.listen()`. Verified the API boots and serves
 `/api/health`.
 
 Contract tests in `api/src/app.test.ts` (19 tests) drive `app.handle()` with an
-in-memory Mongo shim (`tests/api/memdb.ts`) and real signed JWTs:
+in-memory Mongo shim (`tests/api/memdb.ts`) and server-side cookie sessions via
+`@wefaber/accounts` (opaque HttpOnly cookie; JWT and `localStorage` removed per ADR 0001):
 
-- Auth: 401 on missing/garbage tokens, `GET /api/auth/me` returns the user
+- Auth: 401 on missing/garbage session cookies, `GET /api/auth/me` returns the user
 - `GET /api/health`
 - Goals CRUD incl. 400 validation and 404 on absent (but valid) ids
 - Streak get/update incl. same-day idempotency
@@ -115,7 +120,7 @@ preload, `tests/setup.ts` (happy-dom), `tests/handlers.ts` (MSW).
 `src/lib/api.ts` went 0% -> 93.6% stmts, `src/lib/auth.ts` and the pure
 `api/src` modules are at 100%.
 
-### Current coverage snapshot (relevant gaps)
+### Coverage snapshot before Phase 1 (2026-08-03, historical) (relevant gaps)
 
 | File                                                                                            | Stmts      | Notes                                                  |
 | ----------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------ |

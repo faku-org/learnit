@@ -8,8 +8,9 @@ design documents instead of repeating them:
   and open questions (§18) for the MindVault layer.
 - [`adr/`](adr/): accepted and proposed decisions.
 
-Snapshot date: 2026-10-13. Branch: `feat/accounts`. Last commit: `cc34637 refactor(accounts): address react-doctor findings`.
-Package version: `0.0.1`.
+Snapshot date: 2026-12-09. Branch: `chore/project-kit`. Last commit:
+`4f6296a fix(react-doctor): address sandbox, complexity and listener-order findings`.
+Package version: `0.0.7`.
 
 ## What it is
 
@@ -46,14 +47,13 @@ observation over time, that adapts the path and the exams. The design is in
 
 Checked against the code on 2026-10-13. A grep found none of these:
 
-| Planned item                                               | Check                                |
-| ---------------------------------------------------------- | ------------------------------------ |
-| Knowledge graph K(t): `knowledge_nodes`, `knowledge_edges` | No matching collection in `api/src`. |
-| Mastery snapshots, decay on observation                    | No `mastery_snapshots` in code.      |
-| Calibration bank (IRT)                                     | No `calibration_items` in code.      |
-| GraphQL and subscriptions                                  | No GraphQL dependency or schema.     |
-
-| Section exam (Phase 4) | Checked 2026-11-26. Only the attempt record carries `examId` and `context.inExam` (`api/src/schemas.ts`, the attempt route in `app.ts`). No exam route, runner, report or UI. "Blueprint" in `app.ts` is the calibration probe blueprint, not an exam blueprint. |
+| Planned item                                               | Check                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Knowledge graph K(t): `knowledge_nodes`, `knowledge_edges` | No matching collection in `api/src`.                                                                                                                                                                                                                             |
+| Mastery snapshots, decay on observation                    | No `mastery_snapshots` in code.                                                                                                                                                                                                                                  |
+| Calibration bank (IRT)                                     | No `calibration_items` in code.                                                                                                                                                                                                                                  |
+| GraphQL and subscriptions                                  | No GraphQL dependency or schema.                                                                                                                                                                                                                                 |
+| Section exam (Phase 4)                                     | Checked 2026-11-26. Only the attempt record carries `examId` and `context.inExam` (`api/src/schemas.ts`, the attempt route in `app.ts`). No exam route, runner, report or UI. "Blueprint" in `app.ts` is the calibration probe blueprint, not an exam blueprint. |
 
 ### Infrastructure gaps
 
@@ -89,7 +89,7 @@ From `ARCHITECTURE-MINDVAULT.md` §15. Each phase ships on its own and leaves th
 | 5     | MindVault layer: knowledge nodes and edges, mastery snapshots, decay, learner profile, path transfer | ~1400 lines | Not started                       |
 | 6     | GraphQL and realtime: schema, DataLoader, subscriptions, REST deprecation                            | ~900 lines  | Not started                       |
 | 7     | Calibration bank and cohorts: IRT, information-based selection, exposure control                     | ~800 lines  | Not started                       |
-| 8     | Polish: i18n, spoken exam items for language paths, dashboard, confidence surfaces                   | n/a         | Not started                       |
+| 8     | Polish: i18n, spoken exam items (language branch only), dashboard, confidence surfaces               | n/a         | Not started                       |
 
 Dependencies, from the design: 1 gates everything. 2 gates 4. 5 wants 4 for its richest signal but
 can start after 1. 7 wants 5 for the clustering key. 6 and 3 are independent.
@@ -105,6 +105,4 @@ riskiest file in the repo, per §16). It is a prerequisite of Phase 2, not a cle
 
 ## Next step
 
-1. Confirm the API port on the VPS and fix `Proyectos.md`.
-2. Push `feat/accounts` (no upstream yet) and open the PR against `main`.
-3. Phase 4 is not built. Its prerequisite is the `answers/` extraction out of `LearnPage`.
+Direction and sequencing live in [`roadmap.md`](roadmap.md), the living direction doc. Check there before planning new work.
