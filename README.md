@@ -1,10 +1,20 @@
 # LearnIt!
 
-AI-powered language learning app. Practice with LLM-generated exercises, build vocabulary, and track your goals and streaks.
+AI-powered learning for any field: generated learning paths, exercises and exams in mathematics, sciences, economics,
+humanities, trades and languages. For learners aged 15 and up.
 
-LearnIt! is a full-stack language learning application. The frontend (Astro + React 19) renders a set of SPA pages — learning, exercises, vocabulary, speaking, goals, and settings — while a Bun-native Elysia API persists progress in MongoDB and generates personalized content with Deepseek through the OpenAI-compatible SDK.
+LearnIt! is a full-stack learning application. The frontend (Astro + React 19) renders a set of SPA pages — learning,
+exercises, vocabulary, speaking, goals, and settings — while a Bun-native Elysia API persists progress in MongoDB and
+generates personalized content with an LLM. Languages were the first field; the taxonomy now covers formal, natural and
+social sciences, humanities and languages. It shares [WeGraph](https://github.com/wefaber/wegraph), the knowledge graph
+behind JobIt and LearnIt, and the company learning paths of [JobIt](https://jobs.wefaber.net) run on it.
+
+What is planned next (personal library, sharing and merging paths, communities that issue certificates, external sources,
+AI connectors and bring-your-own-key, the move to US AI providers): [docs/roadmap.md](docs/roadmap.md).
 
 ## Features
+
+Built today:
 
 - **Learning paths** — LLM-generated personalized curriculum for any language, objective, and timeframe
 - **Exercises** — Multiple choice, fill-in-the-blank, and translation exercises, with a prefetch queue that keeps the next 2 ready while you practice
@@ -21,7 +31,7 @@ LearnIt! is a full-stack language learning application. The frontend (Astro + Re
 |-------|------|
 | Frontend | Astro 7, React 19, TailwindCSS v4, shadcn/ui-style primitives, Motion, Sonner |
 | Backend | Elysia (Bun-native), MongoDB, Zod |
-| AI | Deepseek via the OpenAI-compatible SDK |
+| AI | Deepseek via the OpenAI-compatible SDK today; moving to US labs (Anthropic Claude, xAI Grok), see [roadmap](docs/roadmap.md) |
 | Runtime | Bun |
 | Tooling | TypeScript, oxlint, oxfmt |
 
